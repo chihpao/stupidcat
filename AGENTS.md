@@ -1,6 +1,6 @@
 # AGENTS.md — funnywebsitegoodapi
 
-> 繼承上層 [../AGENTS.md](../AGENTS.md) 的繁體中文、誠實與安全原則；本檔補充本專案專屬邊界。
+> 繼承上層 [../../AGENTS.md](../../AGENTS.md) 的繁體中文、誠實與安全原則；本檔補充本專案專屬邊界。
 
 ## 專案快照
 - 名稱：Stupid Cat / Funny Website（`my-funny-website`）
@@ -31,4 +31,4 @@ pnpm run preview        # vite preview
 - **路由與部署注意**：修改前端路由或 `/api/chatbot` 轉址時，同步確認 `vercel.json` 與 `vite.config.js`。
 
 ## 上層同步提醒
-- 有新部署、分支合併或重大改版時，同步更新 `../PROJECTS.md` 與 `../README.md`。
+- 有新部署、分支合併或重大改版時，同步更新 `../../../PROJECTS.md` 與 `../../../README.md`。
