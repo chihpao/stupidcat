@@ -1,11 +1,11 @@
-# AGENTS.md — funnywebsitegoodapi
+# AGENTS.md — stupidcat
 
 > 繼承上層 [../../AGENTS.md](../../AGENTS.md) 的繁體中文、誠實與安全原則；本檔補充本專案專屬邊界。
 
 ## 專案快照
 - 名稱：Stupid Cat / Funny Website（`my-funny-website`）
 - 技術棧：React 18、Vite、Tailwind CSS、React Router、Framer Motion / GSAP / Three.js、Express / Socket.io、Google Generative AI
-- 部署與分支：Vercel 正式站 `https://funnywebsitegoodapi.vercel.app/`；Git 遠端 `origin`（GitHub `chihpao/funnywebsitegoodapi`），另有改版分支 `design/cat-entry-2026-12-08`
+- 部署與分支：Vercel 正式站 `https://funnywebsitegoodapi.vercel.app/`；Git 遠端 `origin`（GitHub `chihpao/stupidcat`），另有改版分支 `design/cat-entry-2026-12-08`
 
 ## 核心目錄與入口
 - `src/`：前端主應用（Vite 建置輸出至 `dist`）
@@ -31,4 +31,4 @@ pnpm run preview        # vite preview
 - **路由與部署注意**：修改前端路由或 `/api/chatbot` 轉址時，同步確認 `vercel.json` 與 `vite.config.js`。
 
 ## 上層同步提醒
-- 有新部署、分支合併或重大改版時，同步更新 `../../../PROJECTS.md` 與 `../../../README.md`。
+- 有新部署、分支合併或重大改版時，同步更新 `../../PROJECTS.md`。
