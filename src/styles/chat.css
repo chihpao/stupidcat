@@ -1,0 +1,69 @@
+body:has(.chatting) { overflow:hidden }
+.chatroom {
+  position:fixed; inset:0 0 auto; height:100dvh; display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto; background:#fffaf2;
+  padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
+  color:#241d30; font:16px/1.55 system-ui,sans-serif;
+}
+.chat-width { width:min(100%,800px); margin:auto; padding-inline:16px }
+.chatroom :is(button,a) { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; border-radius:30px }
+.chatroom :is(button,a):hover:not(:disabled) { background-color:#ece3ff }
+.chatroom header { border-bottom:1px solid #241d3020; padding:calc(7px + env(safe-area-inset-top)) 0 7px }
+.chatroom header div { display:flex; align-items:center; gap:8px; padding-inline:8px }
+.chatroom h1 { display:flex; align-items:center; gap:7px; font-size:18px; font-weight:750; flex:1 }
+.chatroom h1 span { font-size:11px; color:#513486; background:#ece2ff; border-radius:6px; padding:1px 6px }
+.chatroom header button svg { stroke-width:4 }
+.bao { width:36px; flex:none }
+.thread { position:relative; min-height:0 }
+.stream { height:100%; overflow:auto; overscroll-behavior:contain; background:radial-gradient(#73532c20 .8px,transparent 1px) center/19px 19px; scrollbar-width:thin }
+.chatting .stream:focus-visible { outline-offset:-4px }
+.exchanges { padding-block:24px; display:flex; flex-direction:column; gap:19px; min-height:100% }
+.exchanges>div { display:flex; align-items:flex-start; gap:8px }
+.exchanges p { white-space:pre-wrap; overflow-wrap:anywhere; background:white; padding:11px 15px; max-width:80%; border:1.5px solid; border-radius:4px 20px 20px; box-shadow:1px 2px #241d30 }
+.exchanges [data-from=user] { justify-content:flex-end }
+.exchanges [data-from=user] p { background:#ded0ff; border-radius:20px 4px 20px 20px }
+.exchanges img { width: min(100%,340px); border-radius:12px; margin-top:8px }
+.fresh { justify-content:safe center; padding-block:12px }
+.fresh>div { flex-direction:column; align-items:center; gap:0 }
+.fresh .bao { width:clamp(84px,16vh,132px); transform:rotate(-6deg); margin-bottom:-11px }
+.fresh p { text-align:center; border-radius:23px; max-width:100%; padding:20px 15px; font-size:15px; text-wrap:balance; box-shadow:3px 4px #241d30 }
+.fresh strong { display:block; font-size:clamp(16px,4.6vw,21px); margin-bottom:6px }
+.down { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:white; border:1px solid }
+.dock { padding:10px 12px calc(14px + env(safe-area-inset-bottom)) }
+.shortcuts { display:flex; justify-content:center; gap:7px; margin-bottom:12px }
+.shortcuts button { gap:5px; border:1px solid; padding:0 12px; background:#eee5ff; font-size:14px; font-weight:650 }
+.shortcuts button:nth-child(2) { background:#ffe5cc }
+.shortcuts button:last-child { background:#fff1aa }
+.shortcuts svg { width:18px }
+.dock form { display:flex; align-items:flex-end; background:white; border:2px solid; border-radius:28px; padding:5px; gap:4px; box-shadow:2px 3px #241d30 }
+.dock form:focus-within { box-shadow:2px 3px #7943bc }
+.dock form button:last-child { background:#ffda50; border:1.5px solid }
+.dock form button:last-child:disabled { background:#eeeaf1; border-color:transparent }
+.chatting textarea { display:block; resize:none; min-width:0; flex:1; max-height:min(24dvh,140px); min-height:44px; line-height:24px; font-size:16px; padding:10px 0; background:transparent }
+.chatting textarea:focus-visible { outline:none }
+.chatting textarea::placeholder, .dock small { color:#675f71 }
+.dock small { display:block; text-align:center; font-size:12px; margin-top:12px }
+.chatroom dialog { margin:auto; padding:24px; width:min(92%,360px); background:#fffbf3; border:2px solid; border-radius:24px; color:inherit }
+.chatroom dialog::backdrop { background:#241d3066 }
+.chatroom dialog h2 { font-weight:bold; font-size:20px }
+.chatroom dialog p { margin-block:16px }
+.chatroom dialog form { display:flex; justify-content:space-between }
+.chatroom dialog button { padding-inline:14px; border:1px solid }
+.chatroom dialog button:last-child { color:#9c2031 }
+@media(max-width:370px) {
+  .shortcuts button { padding:0 8px; font-size:13px; gap:3px }
+  .chat-width { padding-inline:10px }
+}
+@media(max-height:540px) {
+  .fresh .bao,.dock small { display:none }
+  .dock { padding-block:4px 8px }
+  .chatroom header { padding-block:0 }
+  .fresh p { padding:8px 14px }
+}
+
+@media(max-height:400px) {
+  .shortcuts { margin-bottom:5px }
+  .fresh strong { display:none }
+  .fresh p { font-size:14px }
+  .exchanges { padding-block:8px }
+}

@@ -23,10 +23,11 @@ function Site() {
     if (hash === '#tata' || hash === '#author') document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [pathname, hash]);
 
+  const chatting = /^\/aiagent\/?$/i.test(pathname);
   return (
-    <div className="cat-shell">
+    <div className={chatting ? "cat-shell chatting" : "cat-shell"}>
       <a className="sr-only focus:not-sr-only" href="#main">跳至內容</a>
-      <NavBar />
+      {!chatting && <NavBar />}
       <main id="main" tabIndex={-1} ref={main}>
         <Suspense fallback={<p role="status">載入中…</p>}>
           <Routes>
@@ -38,7 +39,7 @@ function Site() {
           </Routes>
         </Suspense>
       </main>
-      <SkinnyFooter />
+      {!chatting && <SkinnyFooter />}
     </div>
   );
 }
