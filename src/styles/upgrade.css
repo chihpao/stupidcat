@@ -829,3 +829,9 @@
 .cat-play .cat-levels button[aria-pressed=true]{background:#ffde62;box-shadow:3px 3px #241e2c}
 .cat-play .cat-win{margin-top:20px;padding:16px;background:#e4d6ff;border:2px solid #241e2c;border-radius:14px;font-weight:700}
 @media(max-width:420px){.cat-play .cat-levels button{font-size:13px;padding-inline:7px}}
+.album-options{display:flex;justify-content:center;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.cat-album .album-options button{min-height:42px;padding:5px 14px;border:1.5px solid #272331;border-radius:28px;background:#fffaf1;font-size:15px;font-weight:650;color:#241e2c}
+.cat-album .album-options button[aria-pressed=true]{background:#ffc7d5;box-shadow:2px 2px #211d2c}
+.cat-album .album-options button:disabled{color:#716b75;border-color:#b4acb5;cursor:default}
+.cat-album .album-options button:not(:disabled):hover{background:#ffdc68}
+@media(max-width:540px){.cat-album .album-options button{font-size:13px;padding:4px 8px}}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { album, number } from '../album';
 
@@ -36,27 +36,63 @@ export default function HomePage() {
   const photo = album[index];
   const event = history[yearIndex];
 
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      const list = JSON.parse(localStorage.getItem('tata:photos') || '[]');
+      if (Array.isArray(list)) return album.map((_, i) => i).filter(i => list.includes(i));
+    } catch { /* Browsing still works without storage. */ }
+    return [];
+  });
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const saved = favorites.includes(index);
+  const order = savedOnly ? favorites : album.map((_, i) => i);
+  const position = order.indexOf(index);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => setIndex(order[(position + 1) % order.length]), 3800);
+    const pause = () => { if (document.hidden) setPlaying(false); };
+    document.addEventListener('visibilitychange', pause);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', pause);
+    };
+  }, [playing, position, order]);
+
+  function save() {
+    setPlaying(false);
+    const next = saved ? favorites.filter(n => n !== index) : [...favorites, index].sort((a,b) => a-b);
+    setFavorites(next);
+    if (savedOnly && next.length) setIndex(next[position % next.length]);
+    if (!next.length) setSavedOnly(false);
+    try { localStorage.setItem('tata:photos', JSON.stringify(next)); } catch { /* Session only. */ }
+  }
+
   function draw() {
+    setPlaying(false);
+    setSavedOnly(false);
     const next = (index + 1 + Math.floor(Math.random() * (album.length - 1))) % album.length;
     setFortune(next);
     setIndex(next);
   }
 
   function show(year = null) {
+    setPlaying(false);
     setYearIndex(year);
     dialog.current.showModal();
   }
 
   function step(delta) {
+    setPlaying(false);
     if (event) setYearIndex((yearIndex + history.length + delta) % history.length);
-    else setIndex((index + album.length + delta) % album.length);
+    else setIndex(order[(position + order.length + delta) % order.length]);
   }
 
   const controls = (
     <>
       <button aria-label="上一張" onClick={() => step(-1)}>←</button>
       <span aria-live="polite" aria-atomic="true">
-        {event ? event.year + ' · ' + event.event : number(index + 1) + ' / ' + album.length}
+        {event ? event.year + ' · ' + event.event : number(position + 1) + ' / ' + order.length}
       </span>
       <button aria-label="下一張" onClick={() => step(1)}>→</button>
     </>
@@ -100,10 +136,19 @@ export default function HomePage() {
               sizes="(max-width: 760px) 92vw, 48vw" alt={photo.alt} />
           </button>
           <div className="cat-toolbar">{controls}</div>
+          <div className="album-options">
+            <button aria-pressed={saved} onClick={save}>{saved ? '♥ 已收藏' : '♡ 收藏'}</button>
+            <button aria-pressed={savedOnly} disabled={!favorites.length} onClick={()=>{
+              setPlaying(false);
+              if (!savedOnly && !saved) setIndex(favorites[0]);
+              setSavedOnly(!savedOnly);
+            }}>{savedOnly ? '全部照片' : '最愛 (' + favorites.length + ')'}</button>
+            <button aria-pressed={playing} disabled={order.length<2} onClick={()=>setPlaying(!playing)}>{playing?'Ⅱ 暫停':'▶ 輪播'}</button>
+          </div>
           <div className="cat-strip">
-            {album.map((item, i) => (
+            {album.map((item, i) => order.includes(i) && (
               <button key={item.alt} aria-label={'第 ' + (i + 1) + ' 張，' + item.alt}
-                aria-pressed={index === i} onClick={() => setIndex(i)}>
+                aria-pressed={index === i} onClick={() => { setPlaying(false); setIndex(i); }}>
                 <img alt="" src={item.src(112)} width="112" height="112" />
               </button>
             ))}
