@@ -1,18 +1,36 @@
+import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 import { album, shuffle } from '../album';
 
-function deal() {
-  const selected = shuffle(album).slice(0, 6);
+function deal(pairs) {
+  const selected = shuffle(album).slice(0, pairs);
   return shuffle([...selected, ...selected]);
 }
 
 export default function InteractiveComponent() {
-  const [deck, setDeck] = useState(deal);
+  const [pairs, setPairs] = useState(6);
+  return (
+    <section className="cat-play">
+      <h1>貓咪配對</h1>
+      <p>一次翻兩張，找出一樣的 TaTa。切換難度可以保留這一局。</p>
+      <div className="cat-levels" role="group" aria-label="配對難度">
+        {[4,6,8].map((n,i)=><button key={n} aria-pressed={pairs===n} onClick={()=>setPairs(n)}>
+          {['暖身','標準','挑戰'][i]} · {n} 對
+        </button>)}
+      </div>
+      {[4,6,8].map(n=><div key={n} hidden={pairs!==n}><Round pairs={n}/></div>)}
+    </section>
+  );
+}
+
+function Round({ pairs }) {
+  const key = pairs===6 ? 'tata:best' : 'tata:best:'+pairs;
+  const [deck, setDeck] = useState(()=>deal(pairs));
   const [visible, setVisible] = useState([]);
   const [matches, setMatches] = useState([]);
   const [moves, setMoves] = useState(0);
   const [best, setBest] = useState(() => {
-    try { return Number(localStorage.getItem('tata:best')) || null; }
+    try { return Number(localStorage.getItem(key)) || null; }
     catch { return null; }
   });
   const won = matches.length * 2 === deck.length;
@@ -24,7 +42,7 @@ export default function InteractiveComponent() {
   }, [visible]);
 
   function reset() {
-    setDeck(deal());
+    setDeck(deal(pairs));
     setMoves(0);
     setMatches([]);
     setVisible([]);
@@ -40,17 +58,15 @@ export default function InteractiveComponent() {
     setVisible([]);
     if ((matches.length + 1) * 2 === deck.length && (!best || moves + 1 < best)) {
       setBest(moves + 1);
-      try { localStorage.setItem('tata:best', String(moves + 1)); }
+      try { localStorage.setItem(key, String(moves + 1)); }
       catch { /* 單次遊戲仍會顯示紀錄。 */ }
     }
   }
 
   return (
-    <section className="cat-play">
-      <h1>貓咪配對</h1>
-      <p>一次翻兩張，找出六對一模一樣的 TaTa。翻得越少越厲害！</p>
+    <>
       <div className="cat-controls">
-        <span role="status">{won ? '過關！' : matches.length + ' / 6 對'} · {moves} 次{best && ' · 最佳 ' + best + ' 次'}</span>
+        <span role="status">{won ? '過關！' : matches.length + ' / ' + pairs + ' 對'} · {moves} 次{best && ' · 最佳 ' + best + ' 次'}</span>
         <button onClick={reset}>{won ? '再玩一次' : '重新洗牌'}</button>
       </div>
       <div className="cat-board">
@@ -66,6 +82,9 @@ export default function InteractiveComponent() {
           );
         })}
       </div>
-    </section>
+      {won && <p role="status" className="cat-win">{moves===pairs?'完美配對！':'全部找到啦！'} 這局翻了 {moves} 次，最佳紀錄 {best} 次。</p>}
+    </>
   );
 }
+
+Round.propTypes = { pairs: PropTypes.number.isRequired };

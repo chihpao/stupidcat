@@ -824,3 +824,8 @@
     font-size: 1.25rem;
   }
 }
+.cat-levels{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px}
+.cat-play .cat-levels button{padding:8px 13px;min-height:44px;border:2px solid #241e2c;border-radius:24px;background:#fff;color:#241e2c;font-weight:700}
+.cat-play .cat-levels button[aria-pressed=true]{background:#ffde62;box-shadow:3px 3px #241e2c}
+.cat-play .cat-win{margin-top:20px;padding:16px;background:#e4d6ff;border:2px solid #241e2c;border-radius:14px;font-weight:700}
+@media(max-width:420px){.cat-play .cat-levels button{font-size:13px;padding-inline:7px}}
