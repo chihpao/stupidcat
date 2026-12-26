@@ -2,14 +2,11 @@ import { useState, useEffect } from 'react';
 
 const CustomCursor = () => {
   const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isClickable, setIsClickable] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const moveHandler = (e) => {
       setPosition({ x: e.clientX, y: e.clientY });
-      const clickable = e.target.closest('a, button, input, textarea, select, [role="button"]');
-      setIsClickable(!!clickable);
     };
 
     const mouseEnterHandler = () => setIsVisible(true);

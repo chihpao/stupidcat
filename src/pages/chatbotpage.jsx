@@ -1,251 +1,109 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import Chatbot from 'react-chatbot-kit';
-import config from '../components/chatbot/config';
-import MessageParser from '../components/chatbot/MessageParser';
-import ActionProvider from '../components/chatbot/ActionProvider';
+import { useEffect, useRef, useState } from 'react';
 import { ApiService } from '../services/api';
-import TimestampWrapper from '../components/TimestampWrapper';
-import TypingIndicator from '../components/TypingIndicator';
-import { FiMessageCircle, FiX, FiHelpCircle, FiRefreshCw, FiAlertTriangle } from 'react-icons/fi';
-import 'react-chatbot-kit/build/main.css';
-import '../styles/chatbot.css';
-import '../styles/typingIndicator.css';
+import { album } from '../album';
 
-/**
- * 聊天機器人頁面組件
- * 提供全屏聊天界面與 API 連接檢查功能
- */
-const ChatbotPage = () => {
-  // 狀態管理
-  const [isLoading, setIsLoading] = useState(true);  // 加載狀態
-  const [error, setError] = useState(null);          // 錯誤信息
-  const [isTyping, setIsTyping] = useState(false);   // 打字狀態
-  const [typingEffect, setTypingEffect] = useState(false); // 打字效果
-  const chatContainerRef = useRef(null);            // 聊天容器引用
-  const chatInputRef = useRef(null); // 添加聊天輸入框的引用
-  
-  /**
-   * 檢查聊天機器人所需要的 API 服務是否可用
-   */
-  useEffect(() => {
-    const checkApiAvailability = async () => {
-      try {
-        // 添加超時設置以避免長時間等待
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超時
-        
-        const response = await fetch(ApiService.getApiUrl('/health'), {
-          signal: controller.signal,
-          cache: 'no-store',
-        }).finally(() => clearTimeout(timeoutId));
-        
-        if (!response.ok) {
-          throw new Error(`API 服務返回錯誤，狀態碼: ${response.status}`);
-        }
-        
-        // 模擬載入效果，讓用戶體驗更流暢
-        setTimeout(() => {
-          setIsLoading(false);
-          setTypingEffect(true);
-        }, 1500);
-      } catch (error) {
-        console.error('聊天機器人 API 檢查失敗:', error);
-        
-        // 更詳細的錯誤信息
-        if (error.name === 'AbortError') {
-          setError('連接超時。請確保 API 服務器正在運行。');
-        } else if (error.message.includes('Failed to fetch')) {
-          setError('無法連接到 API 服務器。請確保伺服器正在運行且端口配置正確。');
-        } else {
-          setError(`API 檢查失敗: ${error.message}`);
-        }
-        
-        setIsLoading(false);
-      }
-    };
-    
-    checkApiAvailability();
-    
-    /**
-   * 處理窗口大小變化時滾動到底部
-   * 確保聊天內容在調整窗口大小後仍然可見
-   */
-  const handleResize = () => {
-    scrollToBottom();
-  };
-  
-  /**
-   * 滾動聊天區域到底部
-   * 用於新訊息出現和窗口大小變化時
-   */
-  const scrollToBottom = () => {
-    if (chatContainerRef.current) {
-      const chatContainer = document.querySelector('.react-chatbot-kit-chat-message-container');
-      if (chatContainer) {
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-      }
-    }
-  };
-  
-  // 添加和清除事件監聽器
-  window.addEventListener('resize', handleResize);
-  
-  // 添加訊息變化監聽器，當有新訊息時自動滾動到底部
-  const observer = new MutationObserver(scrollToBottom);
-  setTimeout(() => {
-    const chatContainer = document.querySelector('.react-chatbot-kit-chat-message-container');
-    if (chatContainer) {
-      observer.observe(chatContainer, { childList: true, subtree: true });
-    }
-  }, 2000); // 等待聊天容器完全加載
-  
-  return () => {
-    window.removeEventListener('resize', handleResize);
-    observer.disconnect();
-  };
-  }, []);
-
-  /**
-   * 聊天記錄持久化功能
-   */
-  // 保存聊天記錄到本地存儲
-  const saveMessages = (messages) => {
-    localStorage.setItem('chatMessages', JSON.stringify(messages));
-  };
-  
-  // 從本地存儲加載聊天記錄
-  const loadMessages = () => {
-    const savedMessages = localStorage.getItem('chatMessages');
-    return savedMessages ? JSON.parse(savedMessages) : null;
-  };
-  
-  /**
-   * 清除聊天歷史記錄並重新加載頁面
-   */
-  const clearChatHistory = () => {
-    localStorage.removeItem('chatMessages');
-    window.location.reload();
-  };
-  
-  /**
-   * 處理命令標籤點擊事件
-   * 將命令填入聊天輸入框並自動提交
-   */
-  const handleCommandClick = (command) => {
-    // 找到聊天輸入框元素
-    const chatInput = document.querySelector('.react-chatbot-kit-chat-input');
-    const sendButton = document.querySelector('.react-chatbot-kit-chat-btn-send');
-    
-    if (chatInput && sendButton) {
-      // 設置輸入框的值為選擇的命令
-      chatInput.value = command;
-      // 聚焦輸入框
-      chatInput.focus();
-      
-      // 創建一個小延遲，讓用戶有時間看到命令被填入
-      setTimeout(() => {
-        // 觸發點擊發送按鈕事件
-        sendButton.click();
-      }, 300);
-    }
-  };
-  
-  /**
-   * 根據不同狀態渲染對應的內容
-   * 處理加載中、錯誤和正常聊天三種狀態
-   */
-  const renderContent = () => {
-    // 加載中狀態
-    if (isLoading) {
-      return (
-        <div className="chatbot-loading">
-          <div className="spinner"></div>
-          <p>聊天機器人正在啟動中...</p>
-          <div className="loading-dots">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
-        </div>
-      );
-    }
-    
-    // 錯誤狀態
-    if (error) {
-      return (
-        <div className="chatbot-error">
-          <div className="error-icon"><FiAlertTriangle /></div>
-          <h2>無法載入聊天機器人</h2>
-          <p>{error}</p>
-          <div className="error-details">
-            <p>請嘗試以下步驟:</p>
-            <ol>
-              <li>確保 API 伺服器已啟動 (<code>npm run dev:chatbot</code>)</li>
-              <li>檢查環境變量設置是否正確 (<code>.env.local</code> 文件)</li>
-              <li>確認 API 端口與伺服器端口一致 (預設為 10000)</li>
-            </ol>
-          </div>
-          <button 
-            onClick={() => window.location.reload()}
-            className="reload-btn"
-          >
-            <FiRefreshCw className="icon" /> 重新嘗試
-          </button>
-        </div>
-      );
-    }
-    
-    // 正常聊天狀態
-    return (
-      <div className="chatbot-wrapper" ref={chatContainerRef}>
-        {typingEffect && <div className="typing-indicator">AI 正在思考中...</div>}
-        <Chatbot
-          config={config}
-          placeholderText={config.placeholderText}
-          messageParser={MessageParser}
-          actionProvider={ActionProvider}
-          saveMessages={saveMessages}
-          loadMessages={loadMessages}
-        />
-        <TimestampWrapper />
-      </div>
-    );
-  };
-
-  return (
-    <div className="chatbot-fullpage">
-      {/* 退出按鈕 - 返回首頁 */}
-      <Link to="/" className="exit-button" title="退出智能助手">
-        <FiX />
-        <span>退出</span>
-      </Link>
-
-      {/* 清除記錄按鈕 - 放在退出按鈕右邊 */}
-      {!isLoading && !error && (
-        <button 
-          onClick={clearChatHistory} 
-          className="clear-history-btn"
-          title="清除訊天記錄"
-        >
-          <FiRefreshCw /> 清除記錄
-        </button>
-      )}
-
-      <div className="chatbot-fullpage-container">
-        {/* 標題區已移除 */}
-        
-        {/* 聊天主區域 - 顯示聊天內容 */}
-        <main className="chatbot-main-wrapper">
-          <div className="chatbot-main">
-            {renderContent()}
-          </div>
-        </main>
-        
-        {/* 移除頁尾區 */}
-      </div>
-    </div>
-  );
+const welcome = { text: '嗨，我是小保的 AI 助手。想聊什麼？也可以輸入 /help 看指令。' };
+const commands = {
+  '/cat': '看 TaTa',
+  '/dog': '看狗狗',
+  '/joke': '聽笑話',
+  '/help': '指令說明',
 };
 
-export default ChatbotPage;
+async function reply(message, signal) {
+  const command = message.toLowerCase();
+  if (command === '/help') return { text: '/cat 看 TaTa、/dog 看狗狗、/joke 聽笑話。直接輸入文字即可和 AI 聊天。' };
+  if (command === '/cat') {
+    const photo = album[Math.floor(Math.random() * album.length)];
+    return { text: photo.alt, image: photo.src(680) };
+  }
+  const action = { '/dog': 'dogs', '/joke': 'joke' }[command] || 'chatbot';
+  const response = await fetch(ApiService.getApiUrl('/api/' + action), {
+    signal,
+    ...(action === 'chatbot' ? {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
+    } : {}),
+  });
+  if (!response.ok) throw new Error();
+  const data = await response.json();
+  if (action === 'dogs' && data.message?.[0]?.startsWith('https://')) return { text: '今天的狗狗', image: data.message[0] };
+  if (action === 'joke' && data.setup && data.punchline) return { text: data.setup + ' ' + data.punchline };
+  if (typeof data.reply === 'string' && data.reply.trim()) return { text: data.reply };
+  throw new Error();
+}
+
+export default function ChatbotPage() {
+  const [messages, setMessages] = useState([welcome]);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const log = useRef(null);
+  const request = useRef(null);
+
+  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => { log.current.scrollTop = log.current.scrollHeight; }, [messages, busy]);
+
+  function clear() {
+    request.current?.abort();
+    request.current = null;
+    setMessages([welcome]);
+    setDraft('');
+    setBusy(false);
+    try { localStorage.removeItem('chatMessages'); localStorage.removeItem('stupidcat:chatMessages:v1'); } catch { /* 舊版紀錄不可用 */ }
+  }
+
+  async function send(message) {
+    if (request.current || !message) return;
+    const controller = new AbortController();
+    request.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    setBusy(true);
+    setMessages(prev => [...prev, { text: message, user: true }]);
+    try {
+      const result = await reply(message, controller.signal);
+      if (request.current === controller) setMessages(prev => [...prev, result]);
+    } catch {
+      if (request.current === controller) setMessages(prev => [...prev, {
+        text: '服務暫時無法回應。稍後再試，或輸入 /cat 看看 TaTa。',
+      }]);
+    } finally {
+      clearTimeout(timeout);
+      if (request.current === controller) {
+        request.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  return (
+    <section className="cat-chat">
+      <h1>小保聊天</h1>
+      <p>文字會送到 AI 服務，請勿輸入個資。離開此頁後不保留對話。</p>
+      <div className="cat-messages" role="log" aria-label="聊天紀錄" tabIndex={0} ref={log}>
+        {messages.map(({ user, text, image }, i) => (
+          <p key={i} data-from={user ? 'user' : 'bot'}>
+            <span className="sr-only">{user ? '你' : '小保'}：</span>{text}
+            {image && <img src={image} alt={text} referrerPolicy="no-referrer"
+              onLoad={() => { log.current.scrollTop = log.current.scrollHeight; }} />}
+          </p>
+        ))}
+        {busy && <p data-from="bot">回覆中…</p>}
+      </div>
+      <div className="cat-controls">
+        {Object.entries(commands).map(([command, title]) => (
+          <button key={command} disabled={busy} onClick={() => send(command)}>{title}</button>
+        ))}
+        <button onClick={clear}>清除紀錄</button>
+      </div>
+      <form onSubmit={e => {
+        e.preventDefault();
+        if (!busy && draft.trim()) { send(draft.trim()); setDraft(''); }
+      }}>
+        <input aria-label="輸入訊息" placeholder="輸入訊息…" autoComplete="off" maxLength={1500}
+          value={draft} onChange={e => setDraft(e.target.value)} />
+        <button disabled={busy || !draft.trim()}>送出</button>
+      </form>
+    </section>
+  );
+}

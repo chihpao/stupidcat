@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import PropTypes from 'prop-types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiX, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
@@ -63,17 +64,17 @@ const ImageGallery = ({ images, initialIndex = 0, isOpen, onClose }) => {
   };
 
   // 切換到上一張圖片
-  const handlePrevious = () => {
+  const handlePrevious = useCallback(() => {
     setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  };
+  }, [images.length]);
 
   // 切換到下一張圖片
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
+  }, [images.length]);
 
   // 鍵盤事件處理
-  const handleKeyDown = (e) => {
+  const handleKeyDown = useCallback((e) => {
     if (e.key === 'Escape') {
       onClose();
     } else if (e.key === 'ArrowLeft') {
@@ -81,7 +82,7 @@ const ImageGallery = ({ images, initialIndex = 0, isOpen, onClose }) => {
     } else if (e.key === 'ArrowRight') {
       handleNext();
     }
-  };
+  }, [onClose, handlePrevious, handleNext]);
 
   // 添加和移除鍵盤事件監聽器
   useEffect(() => {
@@ -92,7 +93,7 @@ const ImageGallery = ({ images, initialIndex = 0, isOpen, onClose }) => {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, handleKeyDown]);
 
   // 如果相簿未開啟，則不渲染任何內容
   if (!isOpen) return null;
@@ -181,6 +182,17 @@ const ImageGallery = ({ images, initialIndex = 0, isOpen, onClose }) => {
       )}
     </AnimatePresence>
   );
+};
+
+ImageGallery.propTypes = {
+  images: PropTypes.arrayOf(PropTypes.shape({
+    img: PropTypes.string.isRequired,
+    event: PropTypes.string,
+    year: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  })).isRequired,
+  initialIndex: PropTypes.number,
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
 };
 
 export default ImageGallery;

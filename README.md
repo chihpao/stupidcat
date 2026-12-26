@@ -60,3 +60,9 @@ netstat -ano | findstr :`<port>`
 
 **5.重啟應用程序**
 npm run start
+
+## 2026-12-26 本機改版
+
+- npm run lint 與 npm run build。建置包含根站及 /stupidcat/，靜態資產只納入縮圖、WebP 相簿及必要圖示。深層路徑須回傳相應入口 HTML。
+- 相簿、抽籤、配對、/cat 和 /help 可離線使用。聊天內容不持久化。一般訊息需要後端，開發時由 Vite 將 API 轉至本機 10000。
+- 正式網址需要後端允許網站來源。此次只完成程式調整，未發布。工作區的 4622 預覽使用 VITE_API_BASE_URL=/stupidcat 與限定路由的本機代理。此版 dist 僅適合該預覽情境。

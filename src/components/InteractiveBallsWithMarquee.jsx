@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 
 const InteractiveBallsWithMarquee = () => {
@@ -60,7 +60,7 @@ const InteractiveBallsWithMarquee = () => {
             const clone = contentRef.current.cloneNode(true);
             wrapperRef.current.appendChild(clone);
 
-            gsap.to(wrapperRef.current.children, {
+            const animation = gsap.to(wrapperRef.current.children, {
                 x: `-=${contentWidth}`,
                 duration: 20,
                 ease: 'none',
@@ -69,13 +69,17 @@ const InteractiveBallsWithMarquee = () => {
                     x: gsap.utils.unitize(x => parseFloat(x) % contentWidth)
                 }
             });
+            return () => {
+                animation.kill();
+                clone.remove();
+            };
         };
 
-        setupMarquee(marqueeWrapperRef1, marqueeRef1);
-        setupMarquee(marqueeWrapperRef2, marqueeRef2);
-
+        const stopFirst = setupMarquee(marqueeWrapperRef1, marqueeRef1);
+        const stopSecond = setupMarquee(marqueeWrapperRef2, marqueeRef2);
         return () => {
-            gsap.killTweensOf([marqueeWrapperRef1.current?.children, marqueeWrapperRef2.current?.children]);
+            stopFirst();
+            stopSecond();
         };
     }, []);
 

@@ -1,5 +1,3 @@
-import React from 'react';
-
 function LoadingPage() {
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center bg-[#111] z-50 loading-container">

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 
 //
 // API 請求函式
@@ -56,7 +56,7 @@ const useDataFetching = (fetchFn, initialState = null) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -68,11 +68,11 @@ const useDataFetching = (fetchFn, initialState = null) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [fetchFn]);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   return { data, loading, error, reload: loadData };
 };

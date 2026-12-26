@@ -1,77 +1,49 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-
-// 佈局組件
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import NavBar from './components/NavBar';
 import SkinnyFooter from './components/SkinnyFooter';
-import CustomCursor from './components/CustomCursor';
-import ScrollToTop from './components/ScrollToTop';
-
-// 頁面組件
 import HomePage from './pages/HomePage';
-import FunComponent, { MemesPage, CatsPage, DogsPage } from './pages/FunComponent';
-import InteractiveComponent from './pages/InteractiveComponent';
-import AppChatbot from './pages/chatbotpage';
-import LoadingPage from './pages/LoadingPage';
 
-// 未使用的頁面 (已註解)
-// import API from './pages/apiPage';
+const Chat = lazy(() => import('./pages/chatbotpage'));
+const Play = lazy(() => import('./pages/InteractiveComponent'));
+const Fun = lazy(() => import('./pages/FunComponent'));
 
-/**
- * 主應用內容組件
- * 處理加載狀態和路由配置
- */
-function AppContent() {
-  // 狀態管理
-  const [isLoading, setIsLoading] = useState(true);
-  const isNonTouchDevice = window.matchMedia('(pointer: fine)').matches;
-
-  // 模擬加載過程
+function Site() {
+  const { pathname, hash } = useLocation();
+  const main = useRef(null);
+  const lastPath = useRef(pathname);
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 3000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // 顯示加載頁面
-  if (isLoading) return <LoadingPage />;
+    const title = { aiagent: '小保聊天', interactive: '貓咪配對', fun: '隨機樂趣' }[pathname.split('/')[1]];
+    document.title = (title || 'TaTa 的遊樂場') + ' ｜ Stupid Cat';
+    if (lastPath.current !== pathname) {
+      lastPath.current = pathname;
+      main.current.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    if (hash === '#tata' || hash === '#author') document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [pathname, hash]);
 
   return (
-    <Router>
-      {/* 僅在非觸控設備上顯示自定義游標 */}
-      {isNonTouchDevice && <CustomCursor />}
-      
-      <div className="min-h-screen bg-white">
-        {/* 頁面頂部導航欄 */}
-        <NavBar />
-        
-        {/* 應用路由配置 */}
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/aiagent" element={<AppChatbot />} />
-          <Route path="/fun" element={<FunComponent />} />
-          <Route path="/fun/memes" element={<MemesPage />} />
-          <Route path="/fun/cats" element={<CatsPage />} />
-          <Route path="/fun/dogs" element={<DogsPage />} />
-          <Route path="/interactive" element={<InteractiveComponent />} />
-          {/* <Route path="/api" element={<API />} /> */}
-        </Routes>
-        
-        {/* 回到頂部按鈕 */}
-        <ScrollToTop />
-        
-        {/* 頁面底部 */}
-        <SkinnyFooter />
-      </div>
-    </Router>
+    <div className="cat-shell">
+      <a className="sr-only focus:not-sr-only" href="#main">跳至內容</a>
+      <NavBar />
+      <main id="main" tabIndex={-1} ref={main}>
+        <Suspense fallback={<p role="status">載入中…</p>}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/aiagent" element={<Chat />} />
+            <Route path="/interactive" element={<Play />} />
+            <Route path="/fun/:category?" element={<Fun key={pathname} />} />
+            <Route path="*" element={<section className="cat-fun"><h1>這裡沒有貓。</h1><Link to="/">回到首頁</Link></section>} />
+          </Routes>
+        </Suspense>
+      </main>
+      <SkinnyFooter />
+    </div>
   );
 }
 
-/**
- * 根應用組件
- * 作為應用程序的入口點
- */
-function App() {
-  return <AppContent />;
+export default function App() {
+  const base = /^\/stupidcat(\/|$)/.test(location.pathname) ? '/stupidcat' : import.meta.env.BASE_URL;
+  return <BrowserRouter basename={base}><Site /></BrowserRouter>;
 }
-
-export default App;

@@ -1,476 +1,137 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import ImageGallery from "../components/ImageGallery";
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { album, number } from '../album';
 
-// 設定每張圖片對應的 position
-const images = [
-  { src: "/tata01.jpg",
-    position: "center",
-    mobilePosition: "center"
-  },
-  { src: "/tata02.jpg",
-    position: "top",
-    mobilePosition: "5% 50%"
-  },
-  { src: "/tata03.jpg",
-    position: "50% 30%",
-    mobilePosition: "70% center"
-  },   
-  { src: "/tata04.jpg",
-    position: "100% 80%",
-    mobilePosition: "1% center"
-  }, 
-  { src: "/tata05.jpg",
-    position: "100% 40%",
-    mobilePosition: "7% center"
-  },
-  { src: "/tata06.jpg",
-    position: "center",
-    mobilePosition: "80% center"
-  },
-  { src: "/tata07.jpg",
-    position: "50% 30%",
-    mobilePosition: "55% center"
-  },
-  { src: "/tata08.jpg",
-    position: "60% 100%",
-    mobilePosition: "center"
-  }, 
-  { src: "/tata09.jpg",
-    position: "80% 60%",
-    mobilePosition: "15% center"
-  },
-  { src: "/tata10.jpg",
-    position: "80% 60%",
-    mobilePosition: "75% center"
-  }
+const history = [
+  ['從紙箱出生', 3],
+  ['開始在筆電旁睡覺', 6],
+  ['電腦椅也被占據了', 2],
+  ['隨時準備偷襲媽咪', 1],
+  ['回眸一看百媚生', 5],
+].map(([event, id], i) => ({
+  year: 2021 + i, event,
+  src: import.meta.env.BASE_URL + 'album/year' + id + '-1440.webp',
+  thumbnail: import.meta.env.BASE_URL + 'album/year' + id + '-360.webp',
+}));
+
+const fortunes = [
+  '沙發大吉。今天，先坐下來再說。',
+  '團成一球。今天適合把行程縮小一點。',
+  '抬頭有喜。看看窗外，雲也在摸魚。',
+  '翻身大吉。換個角度，困難就變成枕頭。',
+  '伸個懶腰，把昨天的麻煩甩掉。',
+  '今日宜攤平。床單會接住你。',
+  '抱抱運旺。找個喜歡的人撒嬌吧。',
+  '工作運滿格。記得先把鍵盤讓給貓。',
+  '門後有驚喜。出門前，記得帶鑰匙。',
+  '寶座已就緒。先搶到椅子的就是老大。',
 ];
 
-const projects = [
-  {
-    id: 1,
-    title: "一個大坑",
-    img: "https://i.imgur.com/MSfsMBu.jpeg",
-    url: "https://chihpao.notion.site/120daaa899518090a0e8ffef49017ccc",
-  },
-  {
-    id: 2,
-    title: "我的生活",
-    img: "https://i.imgur.com/1klKIL5.jpeg",
-    url: "https://www.instagram.com/bobbie__moel",
-  },
-  {
-    id: 3,
-    title: "我的專案",
-    img: "https://i.imgur.com/sljKu6Z.jpeg",
-    url: "https://github.com/chihpao?tab=repositories",
-  },
-];
-
-const timelineEvents = [
-  {
-    year: 2021,
-    event: "從紙箱出生",
-    img: "https://i.imgur.com/5ZUdQMT.jpeg",
-  },
-  {
-    year: 2022,
-    event: "開始在筆電旁睡覺",
-    img: "https://i.imgur.com/5UdxPFD.jpeg",
-  },
-  {
-    year: 2023,
-    event: "電腦椅也被占據了",
-    img: "https://i.imgur.com/gi9kUwN.jpeg",
-  },
-  {
-    year: 2024,
-    event: "隨時準備偷襲媽咪",
-    img: "https://i.imgur.com/vNSncQm.jpeg",
-  },
-  {
-    year: 2025,
-    event: "回眸一看百媚生",
-    img: "https://i.imgur.com/Lse14kD.jpeg",
-  },
-];
-
-function HeroSection() {
+export default function HomePage() {
   const [index, setIndex] = useState(0);
-  const [touchStart, setTouchStart] = useState(null);
-  const [touchEnd, setTouchEnd] = useState(null);
+  const [yearIndex, setYearIndex] = useState(null);
+  const [fortune, setFortune] = useState(null);
+  const start = useRef(null);
+  const dialog = useRef(null);
+  const photo = album[index];
+  const event = history[yearIndex];
 
-  // 最小滑動距離
-  const minSwipeDistance = 50;
+  function draw() {
+    const next = (index + 1 + Math.floor(Math.random() * (album.length - 1))) % album.length;
+    setFortune(next);
+    setIndex(next);
+  }
 
-  const onTouchStart = (e) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
+  function show(year = null) {
+    setYearIndex(year);
+    dialog.current.showModal();
+  }
 
-  const onTouchMove = (e) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
+  function step(delta) {
+    if (event) setYearIndex((yearIndex + history.length + delta) % history.length);
+    else setIndex((index + album.length + delta) % album.length);
+  }
 
-  const onTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-    
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > minSwipeDistance;
-    const isRightSwipe = distance < -minSwipeDistance;
+  const controls = (
+    <>
+      <button aria-label="上一張" onClick={() => step(-1)}>←</button>
+      <span aria-live="polite" aria-atomic="true">
+        {event ? event.year + ' · ' + event.event : number(index + 1) + ' / ' + album.length}
+      </span>
+      <button aria-label="下一張" onClick={() => step(1)}>→</button>
+    </>
+  );
 
-    if (isLeftSwipe) {
-      handleNext();
+  function onKeyDown(e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      step(e.key === 'ArrowLeft' ? -1 : 1);
     }
-    if (isRightSwipe) {
-      handlePrevious();
-    }
-  };
+  }
 
-  const handlePrevious = () => {
-    setIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  };
-
-  const handleNext = () => {
-    setIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+  const swipe = {
+    onTouchStart(e) { start.current = e.touches.length === 1 ? e.touches[0] : null; },
+    onTouchEnd(e) {
+      if (!start.current) return;
+      const dx = e.changedTouches[0].clientX - start.current.clientX;
+      const dy = e.changedTouches[0].clientY - start.current.clientY;
+      if (Math.abs(dx) > Math.max(45, Math.abs(dy))) step(dx > 0 ? -1 : 1);
+      start.current = null;
+    },
+    onTouchCancel() { start.current = null; },
   };
 
   return (
-    <section className="relative h-screen">
-      <div 
-        className="w-full h-[calc(100vh-64px)] relative overflow-hidden"
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
-      >
-        <motion.div
-          key={index}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="w-full h-full relative"
-          style={{
-            backgroundImage: `url(${images[index].src})`,
-            backgroundPosition: window.innerWidth <= 768 
-              ? images[index].mobilePosition 
-              : images[index].position,
-            backgroundRepeat: "no-repeat",
-            backgroundSize: "cover",
-          }}
-        />
-
-        {/* 簡潔的箭頭按鈕 */}
-        <div className="absolute inset-y-0 left-0 right-0 flex items-center justify-between px-4">
-          <motion.button
-            onClick={handlePrevious}
-            className="w-12 h-12 rounded-full bg-black/30 backdrop-blur-sm border-2 border-white/50 flex items-center justify-center hover:bg-black/50 transition-all duration-200"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="white"
-              strokeWidth={2.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-          </motion.button>
-
-          <motion.button
-            onClick={handleNext}
-            className="w-12 h-12 rounded-full bg-black/30 backdrop-blur-sm border-2 border-white/50 flex items-center justify-center hover:bg-black/50 transition-all duration-200"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="white"
-              strokeWidth={2.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </motion.button>
+    <div className="cat-home">
+      <section className="cat-hero" aria-labelledby="cat-title">
+        <div className="cat-intro">
+          <p className="cat-kicker">TaTa’s playground · Since 2021</p>
+          <h1 id="cat-title">Stupid <br />Cat</h1>
+          <p className="cat-deck">我是 TaTa，這張椅子歸我。<br />抽一張貓籤，看看今天適合做什麼。</p>
+          <div className="cat-actions">
+            <button onClick={draw}>{fortune === null ? '抽一張貓籤' : '再抽一張'}</button>
+            <Link to="/aiagent">找小保聊天 ↗</Link>
+          </div>
+          <p role="status" className="cat-fortune">{fortunes[fortune]}</p>
         </div>
-      </div>
-    </section>
-  );
-}
-
-// TransitionSection 組件已被完全移除
-
-function ProjectCard({ project }) {
-  return (
-    <motion.a
-      href={project.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block rounded-xl overflow-hidden bg-white shadow-lg hover:shadow-2xl hover:bg-gray-50 active:bg-gray-100 transition p-4 sm:p-6 relative"
-    >
-      <div className="mb-4 select-none">
-        <motion.div
-          className="text-xl font-bold mb-4 text-center p-3 rounded-lg"
-          initial={{ backgroundColor: "transparent", color: "#1F2937" }}
-          whileHover={{
-            scale: 1.02,
-            backgroundColor: "#000000",
-            color: "#FFFFFF",
-            transition: { duration: 0.3 },
-          }}
-        >
-          {project.title}
-        </motion.div>
-        {project.description && (
-          <motion.div
-            className="text-sm text-center p-3 rounded-lg mt-2"
-            initial={{ backgroundColor: "transparent", color: "#4B5563" }}
-            whileHover={{
-              scale: 1.02,
-              backgroundColor: "#000000",
-              color: "#FFFFFF",
-              transition: { duration: 0.3 },
-            }}
-          >
-            {project.description}
-          </motion.div>
-        )}
-      </div>
-      <div className="relative aspect-w-16 aspect-h-10 overflow-hidden rounded-lg">
-        <motion.img
-          src={project.img}
-          alt={project.title}
-          className="object-cover w-full h-full transform"
-          whileHover={{
-            scale: 1.1,
-            transition: { duration: 0.4 },
-          }}
-        />
-      </div>
-    </motion.a>
-  );
-}
-
-// 箭頭樣式
-function TimelineArrow() {
-  return (
-    <motion.div
-      className="absolute w-8 h-24"
-      animate={{
-        y: ["0%", "100%"],
-      }}
-      transition={{
-        duration: 2,
-        repeat: Infinity,
-        ease: "linear",
-        repeatType: "loop",
-      }}
-    >
-      <svg viewBox="0 0 32 96" className="w-full h-full">
-        <motion.path
-          d="M16 4 L16 72 M8 64 L16 72 L24 64"
-          stroke="black"
-          initial={{ pathLength: 0, opacity: 0 }}
-          animate={{
-            pathLength: 1,
-            opacity: [0.2, 1, 0.2],
-          }}
-          transition={{
-            duration: 2,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-          style={{
-            filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))",
-          }}
-        />
-      </svg>
-    </motion.div>
-  );
-}
-
-function Timeline() {
-  const [galleryOpen, setGalleryOpen] = useState(false);
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-
-  const openGallery = (index) => {
-    setSelectedImageIndex(index);
-    setGalleryOpen(true);
-  };
-
-  const closeGallery = () => {
-    setGalleryOpen(false);
-  };
-
-  return (
-    <div className="relative py-16">
-      {/* 已移除中央線和行動裝置中央線 */}
-      
-      {/* 時間線項目 */}
-      {timelineEvents.map((event, index) => (
-        <motion.div
-          key={event.year}
-          className={`flex flex-col md:flex-row items-start mb-12 ${index % 2 === 0 ? "md:flex-row-reverse" : ""}`}
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          {/* 時間線箭頭 */}
-          <div className="absolute left-8 md:left-1/2 transform md:-translate-x-1/2 mt-6">
-            <TimelineArrow />
-          </div>
-          
-          {/* 行動裝置文字樣式 */}
-          <div className="md:hidden flex items-center pl-16 mb-4">
-            <motion.div
-              className="flex items-center"
-              whileHover={{ x: 5 }}
-              transition={{ type: "spring", stiffness: 300 }}
-            >
-              <span className="text-2xl font-bold text-gray-900">
-                {event.year}
-              </span>
-              <span className="mx-3 text-gray-400">→</span>
-              <span className="text-lg text-gray-900">{event.event}</span>
-            </motion.div>
-          </div>
-
-          {/* 圖片區塊 - 添加點擊事件打開相簿 */}
-          <motion.div
-            className="w-[calc(100%-1rem)] md:w-[calc(50%-4rem)] mx-2 md:mx-8 z-40"
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <motion.div
-              className="bg-white/95 backdrop-blur-sm rounded-xl p-4 shadow-lg hover:shadow-xl transition cursor-pointer"
-              whileHover={{ scale: 1.02 }}
-              onClick={() => openGallery(index)}
-            >
-              <div className="relative aspect-w-16 aspect-h-9 overflow-hidden rounded-lg">
-                <motion.img
-                  src={event.img}
-                  alt={event.event}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  whileHover={{ scale: 1.1 }}
-                  transition={{ duration: 0.4 }}
-                />
-                {/* 添加提示圖標，表示可點擊查看 */}
-                <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 hover:bg-opacity-30 transition-all duration-300">
-                  <div className="text-white opacity-0 hover:opacity-100 transition-opacity duration-300 text-center">
-                    <span className="bg-black bg-opacity-50 px-3 py-1 rounded-full text-sm">
-                      點擊查看
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* 桌面版文字樣式 */}
-          <motion.div
-            className={`hidden md:block w-[calc(50%-4rem)] p-6 ${
-              index % 2 === 0 ? "text-right pr-16" : "text-left pl-16"
-            }`}
-            initial={{ opacity: 0, x: index % 2 === 0 ? 50 : -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          >
-            <motion.div
-              // 同樣移除背景與邊框，只保留文字
-              className="text-center"
-              whileHover={{ scale: 1.02 }}
-            >
-              <motion.h3
-                className="text-3xl font-bold text-gray-900 mb-3 inline-block"
-                whileHover={{ scale: 1.05 }}
-              >
-                {event.year}
-              </motion.h3>
-              <motion.p
-                className="text-xl text-gray-700 leading-relaxed font-medium"
-                whileHover={{ x: index % 2 === 0 ? -10 : 10 }}
-              >
-                {event.event}
-              </motion.p>
-            </motion.div>
-          </motion.div>
-        </motion.div>
-      ))}
-      
-      {/* 圖片相簿組件 */}
-      <ImageGallery
-        images={timelineEvents}
-        initialIndex={selectedImageIndex}
-        isOpen={galleryOpen}
-        onClose={closeGallery}
-      />
-    </div>
-  );
-}
-
-function Homepage() {
-  return (
-    <div className="bg-gray-50 nav-content-spacing">
-      <HeroSection />
-      {/* TransitionSection 已完全移除 */}
-      <div className="section-spacing"></div>
-      <section className="page-container section-spacing">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-3 card-grid">
-            {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+        <div className="cat-album" role="group" aria-label="TaTa 相簿" onKeyDown={onKeyDown}>
+          <button className="cat-photo" onClick={() => show()} aria-label={'放大照片，' + photo.alt} {...swipe}>
+            <img src={photo.src(680)} srcSet={photo.src(680) + ' 680w, ' + photo.src(1440) + ' 1440w'}
+              sizes="(max-width: 760px) 92vw, 48vw" alt={photo.alt} />
+          </button>
+          <div className="cat-toolbar">{controls}</div>
+          <div className="cat-strip">
+            {album.map((item, i) => (
+              <button key={item.alt} aria-label={'第 ' + (i + 1) + ' 張，' + item.alt}
+                aria-pressed={index === i} onClick={() => setIndex(i)}>
+                <img alt="" src={item.src(112)} width="112" height="112" />
+              </button>
             ))}
           </div>
         </div>
       </section>
-      {/* podcast section 先蓋住，因為鼠標會影響*/}
-      {/* <section className="px-4 md:px-8" >
-        <div className="max-w-7xl mx-auto">
-          <div style={{ cursor: 'none', position: 'relative'}}>
-            <h3 className="text-xl font-bold mb-4">收聽 Podcast</h3>
-            <div>
-              <iframe
-                className="w-full h-[200px] rounded-lg mb-2"
-                src="https://open.spotify.com/embed/show/2gMSpNkgeKlE2Nyu8Ru4gw"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
-              />
-            </div>
-          </div>
-        </div>
-      </section> */}
-
-      <section className="page-container section-spacing timeline-spacing">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-center element-spacing-lg">
-            TaTa成長時間軸
-          </h2>
-          <Timeline />
+      <section id="tata" className="cat-years" aria-labelledby="years-title">
+        <h2 id="years-title">TaTa 成長日記</h2>
+        <div className="cat-events">
+          {history.map(({year, thumbnail, event}, i) => (
+            <button key={year} onClick={() => show(i)}>
+              <img src={thumbnail} alt="" loading="lazy" />
+              <strong>{year}</strong><span>{event}</span>
+            </button>
+          ))}
         </div>
       </section>
-      <div className="page-bottom-spacing"></div>
+      <nav id="author" className="cat-links" aria-label="小保的其他網站">
+        <a href="https://chihpao.notion.site/120daaa899518090a0e8ffef49017ccc">一個大坑 ↗</a>
+        <a href="https://www.instagram.com/bobbie__moel">我的生活 ↗</a>
+        <a href="https://github.com/chihpao?tab=repositories">我的專案 ↗</a>
+      </nav>
+      <dialog ref={dialog} className="cat-dialog" aria-label="放大相簿" onKeyDown={onKeyDown}
+        onClick={e => { if (e.target === e.currentTarget) dialog.current.close(); }}
+        onClose={() => setYearIndex(null)}>
+        <img {...swipe} src={event?.src || photo.src(1440)} alt={event?.event || photo.alt} loading="lazy" />
+        <div className="cat-toolbar">{controls}<button onClick={() => dialog.current.close()}>關閉</button></div>
+      </dialog>
     </div>
   );
 }
-
-export default Homepage;

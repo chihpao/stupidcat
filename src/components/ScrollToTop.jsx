@@ -1,5 +1,5 @@
 // 新建文件 src/components/ScrollToTop.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function ScrollToTop() {

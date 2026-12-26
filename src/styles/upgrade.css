@@ -1,0 +1,826 @@
+/* TaTa's scrapbook */
+.cat-shell {
+  --ink: #211d29;
+  --paper: #fffaf1;
+  --lemon: #ffda50;
+  --lilac: #c6adff;
+  --line: 2px solid var(--ink);
+  --shadow: 3px 4px 0 var(--ink);
+  --heavy: "Arial Black", Arial, system-ui, sans-serif;
+  color: var(--ink);
+  background-color: var(--paper);
+  font-family: Arial, "Microsoft JhengHei", system-ui, sans-serif;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.cat-shell ::selection {
+  background: var(--lilac);
+  color: var(--ink);
+}
+.cat-shell :focus-visible {
+  outline: 3px solid #6941ba;
+  outline-offset: 5px;
+}
+.cat-shell #main:focus {
+  outline: none;
+}
+.cat-shell #main {
+  flex: 1;
+}
+.cat-shell :is(button, a) {
+  touch-action: manipulation;
+}
+.cat-shell :is(button, a):not(:disabled) {
+  cursor: pointer;
+}
+.cat-shell button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.cat-shell
+  :is(.cat-header, .cat-footer, .cat-home, .cat-play, .cat-fun, .cat-chat) {
+  width: min(1230px, 89%);
+  margin-inline: auto;
+}
+.cat-shell
+  :where(
+    .cat-header,
+    .cat-footer,
+    .cat-nav,
+    .cat-brand,
+    .cat-actions,
+    .cat-toolbar,
+    .cat-links,
+    .cat-controls,
+    .cat-footer div
+  ) {
+  display: flex;
+  align-items: center;
+}
+.cat-header,
+.cat-footer {
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.cat-header {
+  padding: 1.1rem 0;
+  border-bottom: var(--line);
+  font-weight: 800;
+}
+.cat-brand {
+  gap: 0.5rem;
+  font: 900 1.56rem/1 var(--heavy);
+  letter-spacing: -0.065em;
+}
+.cat-brand img {
+  height: 2.65rem;
+  width: auto;
+  object-fit: contain;
+}
+.cat-nav {
+  gap: clamp(0.35rem, 2.3vw, 2rem);
+}
+.cat-nav a,
+.cat-author {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 2rem;
+  padding: 0.45rem 0.85rem;
+}
+.cat-nav a:is(:hover, [aria-current="page"]) {
+  background: var(--lilac);
+}
+.cat-author {
+  border: var(--line);
+  padding-inline: 1.3rem;
+}
+.cat-author:hover {
+  background: var(--lemon);
+}
+.cat-footer {
+  padding: 2rem 0 3rem;
+  border-top: var(--line);
+  font-size: 0.9rem;
+}
+.cat-footer div {
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font-weight: 700;
+}
+.cat-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.cat-hero {
+  display: grid;
+  grid-template-columns: 0.93fr 1.13fr;
+  align-items: center;
+  gap: min(5vw, 5rem);
+  padding: clamp(3.5rem, 6vw, 6rem) 0;
+}
+.cat-intro,
+.cat-album {
+  min-width: 0;
+  position: relative;
+}
+.cat-kicker {
+  font:
+    800 0.94rem/1.5 Consolas,
+    monospace;
+  letter-spacing: 0.08em;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.cat-kicker::before {
+  content: "";
+  display: inline-block;
+  background: var(--lemon);
+  width: 1.05rem;
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 50%;
+}
+.cat-intro h1 {
+  position: relative;
+  font: 900 clamp(5.35rem, 12.3vw, 10.5rem)/0.88 var(--heavy);
+  letter-spacing: -0.057em;
+  margin: 0.12em 0 0.16em -0.045em;
+}
+.cat-intro h1::after {
+  content: "";
+  position: absolute;
+  width: 1.32em;
+  aspect-ratio: 194/116;
+  bottom: 0.02em;
+  left: 1.78em;
+  background: url("./tata-doodle.svg") center / contain no-repeat;
+  rotate: -7deg;
+}
+.cat-deck {
+  font-size: clamp(1rem, 1.5vw, 1.23rem);
+  line-height: 1.7;
+  font-weight: 600;
+  max-width: 22em;
+  text-wrap: pretty;
+}
+.cat-actions,
+.cat-controls,
+.cat-links {
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-top: 1.65rem;
+}
+.cat-shell
+  :is(.cat-actions, .cat-controls, .cat-links, .cat-toolbar, .cat-chat form)
+  > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.35rem;
+  min-height: 46px;
+  border-radius: 2rem;
+  border: var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-weight: 800;
+  transition:
+    transform 0.16s,
+    box-shadow 0.16s,
+    background 0.16s;
+}
+.cat-shell
+  :is(.cat-actions, .cat-chat form, .cat-controls)
+  > button:first-of-type {
+  background: var(--lemon);
+}
+.cat-shell
+  :is(.cat-actions, .cat-controls, .cat-links, .cat-toolbar, .cat-chat form)
+  > :is(a, button):not(:disabled):hover {
+  background: var(--lilac);
+  transform: translateY(-3px);
+  box-shadow: 3px 7px 0 var(--ink);
+}
+.cat-shell
+  :is(.cat-actions, .cat-controls, .cat-links, .cat-toolbar, .cat-chat form)
+  > :is(a, button):not(:disabled):active {
+  transform: translate(2px, 3px);
+  box-shadow: none;
+}
+.cat-fortune:empty {
+  display: none;
+}
+.cat-fortune:not(:empty) {
+  margin-top: 1.4rem;
+  padding: 0.8rem 1rem;
+  font-weight: 700;
+  border-left: 4px solid var(--ink);
+  background: #efe5ff;
+}
+.cat-album {
+  isolation: isolate;
+  padding: clamp(0.65rem, 1.4vw, 1.15rem);
+  border: var(--line);
+  background: white;
+  border-radius: 1.4rem;
+  box-shadow: 6px 7px var(--ink);
+}
+.cat-album::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  width: 29%;
+  height: clamp(1.5rem, 2.8vw, 2.8rem);
+  left: 35%;
+  top: 0;
+  transform: translateY(-50%) rotate(-6deg);
+  background: repeating-linear-gradient(
+    115deg,
+    #ffda50 0 9px,
+    #ffe984 9px 18px
+  );
+  opacity: 0.93;
+}
+.cat-photo {
+  display: block;
+  width: 100%;
+  border-radius: 0.75rem;
+  aspect-ratio: 1.52;
+  overflow: hidden;
+  background: var(--lilac);
+  touch-action: pan-y;
+}
+.cat-photo img,
+.cat-strip img,
+.cat-board img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cat-photo img {
+  transition: scale 0.32s;
+}
+.cat-photo:hover img {
+  scale: 1.035;
+}
+.cat-toolbar {
+  justify-content: center;
+  gap: clamp(0.6rem, 1.5vw, 1rem);
+  padding: 1rem 0;
+  font:
+    800 1rem/1.5 Consolas,
+    monospace;
+}
+.cat-shell .cat-toolbar > button[aria-label] {
+  background: var(--lemon);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.28rem 0.75rem;
+  font-size: 1.22rem;
+}
+.cat-strip {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(0.25rem, 0.55vw, 0.55rem);
+}
+.cat-strip button {
+  border-radius: 0.38rem;
+  overflow: hidden;
+  aspect-ratio: 1;
+  opacity: 0.65;
+}
+.cat-strip button:is([aria-pressed="true"], :hover) {
+  opacity: 1;
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.cat-strip button:focus-visible {
+  outline: 3px solid #6941ba;
+  outline-offset: 2px;
+}
+.cat-dialog {
+  margin: auto;
+  background: #fff;
+  color: var(--ink);
+  border: var(--line);
+  border-radius: 1rem;
+  padding: 0.7rem;
+  box-shadow: var(--shadow);
+  max-width: 95vw;
+  max-height: 94dvh;
+}
+.cat-dialog::backdrop {
+  background: #211d29d9;
+}
+.cat-dialog > img {
+  margin: auto;
+  max-height: calc(94dvh - 7rem);
+  max-width: 88vw;
+  object-fit: contain;
+  border-radius: 0.6rem;
+}
+.cat-dialog .cat-toolbar {
+  padding-bottom: 0.3rem;
+  flex-wrap: wrap;
+}
+.cat-years {
+  border-top: var(--line);
+  padding-top: 2.6rem;
+}
+.cat-years h2 {
+  font-size: clamp(1.9rem, 3.6vw, 3.4rem);
+  letter-spacing: -0.055em;
+  font-weight: 900;
+}
+.cat-events {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin-top: 1.8rem;
+}
+.cat-events button,
+.cat-options a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: var(--line);
+  border-radius: 1rem;
+  background: white;
+  box-shadow: var(--shadow);
+  text-align: left;
+  transition:
+    rotate 0.2s,
+    background 0.2s;
+}
+.cat-events button:hover,
+.cat-options a:hover {
+  rotate: -2deg;
+  background: var(--lemon);
+}
+.cat-events img {
+  aspect-ratio: 1.05;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 0.55rem;
+}
+.cat-events strong {
+  font: 900 1.5rem/1.1 var(--heavy);
+  letter-spacing: -0.055em;
+}
+.cat-events span {
+  font-size: 0.95rem;
+}
+.cat-links {
+  margin-block: 2.5rem 4rem;
+}
+.cat-shell .cat-links > a {
+  background: var(--lilac);
+}
+.cat-shell .cat-links > a:hover {
+  background: var(--lemon);
+}
+
+/* The three play rooms share the ink and paper palette. */
+.cat-shell :is(.cat-fun, .cat-play, .cat-chat) {
+  padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(2.5rem, 6vw, 5rem);
+  max-width: 850px;
+}
+.cat-shell :is(.cat-fun, .cat-play, .cat-chat) > h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 1.3;
+}
+.cat-shell :is(.cat-fun, .cat-play, .cat-chat) > h1::after {
+  content: "";
+  display: inline-block;
+  width: 1.6em;
+  aspect-ratio: 194/116;
+  background: url("./tata-doodle.svg") center / contain no-repeat;
+  margin-left: 0.35em;
+  vertical-align: baseline;
+}
+.cat-shell :is(.cat-fun, .cat-play, .cat-chat) > p {
+  margin-top: 0.45rem;
+  font-size: 1.04rem;
+  line-height: 1.75;
+}
+.cat-controls {
+  margin-block: 1rem;
+  font-weight: 700;
+}
+.cat-shell .cat-controls > button {
+  padding: 0.45rem 1.12rem;
+}
+.cat-controls span {
+  font-variant-numeric: tabular-nums;
+}
+.cat-shell .cat-play {
+  max-width: 730px;
+}
+.cat-board,
+.cat-options,
+.cat-grid {
+  display: grid;
+  gap: clamp(0.6rem, 1.25vw, 1.2rem);
+  margin-block: 1.7rem 1rem;
+}
+.cat-board {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cat-board button {
+  border-radius: 1rem;
+  overflow: hidden;
+  border: var(--line);
+  box-shadow: var(--shadow);
+  background: var(--lilac);
+  font: 900 clamp(1.6rem, 4vw, 3rem)/1 var(--heavy);
+  aspect-ratio: 1.23;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.cat-board button[aria-disabled="false"]:hover {
+  background: var(--lemon);
+  transform: translateY(-3px);
+}
+.cat-board button[data-match="true"] {
+  box-shadow: 3px 4px #9cb686;
+  outline: 3px solid #bfeab3;
+  outline-offset: -5px;
+  opacity: 0.8;
+}
+.cat-options,
+.cat-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cat-options a {
+  min-height: 10rem;
+  padding: 1.25rem;
+  justify-content: flex-end;
+  background: var(--lilac);
+}
+.cat-options a:nth-child(2) {
+  background: var(--lemon);
+}
+.cat-options a:nth-child(3) {
+  background: #ffc2a5;
+}
+.cat-options a strong {
+  font-size: 1.55rem;
+  font-weight: 900;
+}
+.cat-options a strong::after {
+  content: " ↗";
+}
+.cat-grid img,
+.cat-meme > img {
+  border: var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+  width: 100%;
+  background: white;
+}
+.cat-grid img {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.cat-meme > img {
+  max-height: 55dvh;
+  object-fit: contain;
+  margin-block: 1.25rem;
+}
+.cat-messages {
+  height: clamp(16rem, 44dvh, 35rem);
+  overflow: auto;
+  padding: clamp(0.8rem, 2.5vw, 1.75rem);
+  margin: 1.3rem 0;
+  background: repeating-linear-gradient(0deg, #e7e2f0 0 1px, white 1px 28px);
+  border-radius: 1.2rem;
+  border: var(--line);
+  box-shadow: var(--shadow);
+  scrollbar-width: thin;
+}
+.cat-messages p {
+  max-width: min(85%, 33rem);
+  width: fit-content;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  border: var(--line);
+  background: #e7dbff;
+  padding: 0.7rem 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.cat-messages p + p {
+  margin-top: 1rem;
+}
+.cat-messages p[data-from="user"] {
+  margin-left: auto;
+  background: var(--lemon);
+  border-radius: 1rem 1rem 0.25rem 1rem;
+}
+.cat-messages img {
+  max-width: 100%;
+  max-height: 14rem;
+  border-radius: 0.4rem;
+}
+.cat-chat form {
+  display: flex;
+  gap: 0.7rem;
+}
+.cat-chat form input {
+  flex: 1;
+  min-width: 0;
+  background: white;
+  border: var(--line);
+  border-radius: 2rem;
+  padding: 0.8rem 1.3rem;
+}
+.cat-chat .cat-controls {
+  margin-top: 1.35rem;
+}
+.cat-shell .cat-chat .cat-controls > button {
+  font-size: 0.95rem;
+  box-shadow: none;
+  min-height: 42px;
+  padding: 0.45rem 1rem;
+  background: transparent;
+}
+@media (max-width: 980px) {
+  .cat-shell
+    :is(.cat-header, .cat-footer, .cat-home, .cat-play, .cat-fun, .cat-chat) {
+    width: 92%;
+  }
+  .cat-header {
+    gap: 0.5rem;
+  }
+  .cat-nav {
+    gap: 0.25rem;
+  }
+  .cat-hero {
+    gap: 3vw;
+  }
+  .cat-intro h1 {
+    font-size: 12.7vw;
+  }
+  .cat-kicker {
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+  }
+  .cat-events {
+    gap: 0.85rem;
+  }
+  .cat-events button {
+    padding: 0.5rem;
+  }
+  .cat-events span {
+    font-size: 0.88rem;
+  }
+  .cat-shell .cat-actions > :is(button, a) {
+    padding: 0.6rem 1rem;
+  }
+}
+@media (max-width: 760px) {
+  .cat-shell .cat-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 0.7rem 0 0.5rem;
+    gap: 0.35rem;
+  }
+  .cat-nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-content: space-between;
+  }
+  .cat-nav a {
+    font-size: 0.96rem;
+    padding: 0.4rem 0.65rem;
+  }
+  .cat-author {
+    font-size: 0.94rem;
+    padding: 0.4rem 0.85rem;
+  }
+  .cat-brand {
+    font-size: 1.35rem;
+  }
+  .cat-brand img {
+    height: 2.25rem;
+  }
+  .cat-hero {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 2.25rem 0 3rem;
+  }
+  .cat-intro h1 {
+    font-size: min(13.9vw, 6.65rem);
+    margin-block: 0.15em 0.2em;
+  }
+  .cat-intro h1 br {
+    display: none;
+  }
+  .cat-intro h1::after {
+    left: auto;
+    right: 0;
+    bottom: 0.04em;
+    width: 1.18em;
+  }
+  .cat-actions {
+    margin-top: 1.05rem;
+  }
+  .cat-album {
+    margin-right: 0.25rem;
+    border-radius: 1.1rem;
+  }
+  .cat-photo {
+    aspect-ratio: 1.4;
+  }
+  .cat-toolbar {
+    padding: 0.75rem 0 1rem;
+  }
+  .cat-strip {
+    gap: 0.4rem;
+  }
+  .cat-events {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cat-years {
+    padding-top: 1.55rem;
+  }
+  .cat-events button {
+    padding: 0.65rem;
+  }
+  .cat-options {
+    grid-template-columns: 1fr;
+  }
+  .cat-options a {
+    min-height: 6rem;
+  }
+  .cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cat-footer {
+    padding: 1.5rem 0;
+    gap: 0.6rem;
+  }
+  .cat-footer div {
+    gap: 0.25rem 1rem;
+  }
+  .cat-footer a {
+    padding: 0.5rem 0;
+  }
+  .cat-shell .cat-chat .cat-controls > button {
+    font-size: 0.85rem;
+    padding: 0.35rem 0.7rem;
+  }
+  .cat-controls {
+    gap: 0.55rem;
+  }
+  .cat-board button {
+    aspect-ratio: 0.84;
+    border-radius: 0.7rem;
+  }
+}
+@media (max-width: 540px) {
+  .cat-intro h1 {
+    font-size: 25vw;
+  }
+  .cat-intro h1 br {
+    display: initial;
+  }
+  .cat-intro h1::after {
+    left: 1.8em;
+    right: auto;
+    width: 1.38em;
+  }
+  .cat-hero {
+    padding-top: 1.4rem;
+    gap: 2.2rem;
+  }
+  .cat-actions {
+    gap: 0.7rem;
+  }
+  .cat-shell .cat-actions > :is(button, a) {
+    font-size: 0.95rem;
+    padding: 0.65rem 0.95rem;
+  }
+  .cat-strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .cat-strip button {
+    aspect-ratio: 1.14;
+    min-height: 36px;
+  }
+  .cat-dialog .cat-toolbar {
+    gap: 0.5rem;
+  }
+  .cat-dialog .cat-toolbar span {
+    font-size: 0.95rem;
+  }
+  .cat-dialog .cat-toolbar button:last-child {
+    font-size: 1rem;
+  }
+  .cat-shell .cat-links > a {
+    font-size: 0.9rem;
+    padding: 0.45rem 0.85rem;
+  }
+  .cat-links {
+    gap: 0.75rem;
+    margin-bottom: 2.75rem;
+  }
+}
+@media (max-width: 355px) {
+  .cat-shell .cat-actions > :is(button, a) {
+    padding: 0.55rem 0.75rem;
+  }
+  .cat-nav a {
+    padding: 0.25rem 0.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.cat-options a::before {
+  content: "";
+  background: url("./face-doodle.svg") right center / contain no-repeat;
+  height: 5.25rem;
+  width: 100%;
+  rotate: 6deg;
+}
+.cat-options a:nth-child(2)::before {
+  background-image: url("./tata-doodle.svg");
+}
+.cat-options a:nth-child(3)::before {
+  background-image: url("./dog-doodle.svg");
+}
+.cat-options:has([aria-current]) a {
+  min-height: 44px;
+  padding: 0.65rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2rem;
+  box-shadow: none;
+  background: transparent;
+}
+.cat-options:has([aria-current]) a strong {
+  font-size: 1rem;
+}
+.cat-options:has([aria-current]) span {
+  display: none;
+}
+.cat-options:has([aria-current]) a::before,
+.cat-options:has([aria-current]) strong::after {
+  display: none;
+}
+.cat-options:has([aria-current]) a[aria-current="page"] {
+  background: var(--lemon);
+}
+.cat-board button:not(:has(img)) {
+  background-image: radial-gradient(#211d2935 1px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+.cat-board button[aria-disabled="true"] {
+  cursor: default;
+}
+.cat-fun p a {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .cat-options a {
+    position: relative;
+    padding-right: 42%;
+    justify-content: center;
+  }
+  .cat-options a::before {
+    position: absolute;
+    right: 4%;
+    width: 35%;
+    max-width: 8rem;
+    top: 10%;
+    height: 80%;
+  }
+  .cat-options:has([aria-current]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .cat-options:has([aria-current]) a {
+    padding: 0.5rem 0.15rem;
+  }
+  .cat-options:has([aria-current]) a strong {
+    font-size: 0.94rem;
+  }
+  .cat-options a strong {
+    font-size: 1.25rem;
+  }
+}

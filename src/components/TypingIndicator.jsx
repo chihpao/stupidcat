@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import '../styles/chatbot.css';
 
 /**
@@ -17,6 +17,10 @@ const TypingIndicator = ({ isVisible }) => {
       </div>
     </div>
   );
+};
+
+TypingIndicator.propTypes = {
+  isVisible: PropTypes.bool.isRequired,
 };
 
 export default TypingIndicator;

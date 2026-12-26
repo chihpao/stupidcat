@@ -28,8 +28,14 @@ app.use(cacheControl({
 }));
 
 // 啟用 CORS，解決跨域請求問題
+const allowedOrigins = new Set([
+  'https://chihpao.com',
+  'https://www.chihpao.com',
+  'https://funnywebsitegoodapi.vercel.app',
+  ...(process.env.CORS_ORIGIN || '').split(',').map(value => value.trim()).filter(Boolean),
+]);
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || '*', // 優先使用環境變數中設定的前端網址，如果未設置則允許所有來源
+  origin: (origin, done) => done(null, allowedOrigins.has(origin)),
   methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -151,8 +157,9 @@ app.get('/health', (req, res) => {
 
 // 錯誤處理中間件
 app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
   console.error('全域錯誤處理:', err);
-  res.status(500).json({ error: '伺服器錯誤', details: err.message });
+  res.status(500).json({ error: '伺服器錯誤' });
 });
 
 module.exports = app;

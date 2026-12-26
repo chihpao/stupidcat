@@ -1,4 +1,4 @@
-import React from 'react';
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 
 function ButtonLink({ to, children }) {
@@ -10,5 +10,10 @@ function ButtonLink({ to, children }) {
     </Link>
   );
 }
+
+ButtonLink.propTypes = {
+  to: PropTypes.oneOfType([PropTypes.string, PropTypes.object]).isRequired,
+  children: PropTypes.node,
+};
 
 export default ButtonLink;

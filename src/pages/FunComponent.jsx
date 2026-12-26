@@ -1,254 +1,93 @@
-import React from 'react';
-import { Routes, Route, useNavigate } from 'react-router-dom';
-import { useFunLogic } from '../externalApi/FunApi';
-import '@fortawesome/fontawesome-free/css/all.min.css';
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { album, shuffle } from '../album';
+import { ApiService } from '../services/api';
 
-const LoadingSpinner = () => (
-  <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-gray-900 mx-auto"></div>
-);
+const options = {
+  memes: ['隨機迷因', '抽一張梗圖'],
+  cats: ['隨機貓圖', '看看別人家的貓'],
+  dogs: ['隨機狗圖', '這裡也歡迎狗派'],
+};
 
-const Button = ({ onClick, disabled, children, className }) => (
-  <button
-    onClick={onClick}
-    disabled={disabled}
-    className={`px-4 py-2 text-white rounded-md transition-colors duration-300 ${className}`}
-  >
-    {children}
-  </button>
-);
-
-const MemeSection = ({
-  meme,
-  memeLoading,
-  isGenerating,
-  getPreviousMeme,
-  getAnotherMeme,
-  getNextMeme,
-  currentMemeIndex,
-  displayedMemes,
-}) => (
-  <div className="w-full min-h-[calc(100vh-60px)] flex flex-col items-center justify-center py-8 px-4 bg-white">
-    <div className="w-full max-w-7xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden">
-      <div className="flex justify-between items-center p-6 border-b">
-        <h2 className="text-3xl font-bold text-gray-800">隨機迴因</h2>
-        <div className="flex space-x-4">
-          <Button
-            onClick={getPreviousMeme}
-            className="bg-purple-500 hover:bg-purple-700"
-            disabled={currentMemeIndex <= 0}
-          >
-            <i className="fas fa-arrow-left"></i>
-          </Button>
-          <Button
-            onClick={getAnotherMeme}
-            className="bg-blue-500 hover:bg-blue-700"
-            disabled={memeLoading || isGenerating}
-          >
-            {isGenerating ? (
-              <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mx-auto"></div>
-            ) : (
-              <i className="fas fa-random"></i>
-            )}
-          </Button>
-          <Button
-            onClick={getNextMeme}
-            className="bg-orange-500 hover:bg-orange-700"
-            disabled={currentMemeIndex >= displayedMemes.length - 1}
-          >
-            <i className="fas fa-arrow-right"></i>
-          </Button>
-        </div>
-      </div>
-      <div className="relative w-full h-[70vh] flex justify-center items-center p-6 bg-gray-50">
-        {memeLoading ? (
-          <LoadingSpinner />
-        ) : meme ? (
-          <img
-            src={meme.src}
-            alt={meme.title}
-            className="max-w-full max-h-full object-contain rounded-md shadow-md"
-          />
-        ) : (
-          <div className="text-center text-gray-700 text-xl">點藍色按鈕開始</div>
-        )}
-      </div>
-    </div>
-  </div>
-);
-
-const CatSection = ({ catImages, catLoading, loadCatImages }) => (
-  <div className="w-full min-h-[calc(100vh-60px)] flex flex-col items-center justify-center py-8 px-4 bg-white">
-    <div className="w-full max-w-7xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden">
-      <div className="flex justify-between items-center p-6 border-b">
-        <h2 className="text-3xl font-bold text-gray-800">隨機貓圖</h2>
-        <Button onClick={loadCatImages} className="bg-pink-500 hover:bg-pink-700">
-          更多貓貓
-        </Button>
-      </div>
-      <div className="p-6 bg-gray-50">
-        {catLoading ? (
-          <div className="flex justify-center items-center h-[60vh]">
-            <LoadingSpinner />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {catImages.map((cat, index) => (
-              <div key={index} className="aspect-square rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
-                <img src={cat.url} alt="貓貓" className="w-full h-full object-cover" />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  </div>
-);
-
-const DogSection = ({ dogImages, dogLoading, loadDogImages }) => (
-  <div className="w-full min-h-[calc(100vh-60px)] flex flex-col items-center justify-center py-8 px-4 bg-white">
-    <div className="w-full max-w-7xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden">
-      <div className="flex justify-between items-center p-6 border-b">
-        <h2 className="text-3xl font-bold text-gray-800">隨機狗圖</h2>
-        <Button onClick={loadDogImages} className="bg-green-500 hover:bg-green-700">
-          更多狗狗
-        </Button>
-      </div>
-      <div className="p-6 bg-gray-50">
-        {dogLoading ? (
-          <div className="flex justify-center items-center h-[60vh]">
-            <LoadingSpinner />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {dogImages.map((dog, index) => (
-              <div key={index} className="aspect-square rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
-                <img src={dog} alt="狗狗" className="w-full h-full object-cover" />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  </div>
-);
-
-export function MemesPage() {
-  const {
-    meme,
-    memeLoading,
-    isGenerating,
-    getPreviousMeme,
-    getAnotherMeme,
-    getNextMeme,
-    currentMemeIndex,
-    displayedMemes,
-  } = useFunLogic();
-
-  // 頁面加載時自動滾動到頂部
-  React.useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  return (
-    <MemeSection
-      meme={meme}
-      memeLoading={memeLoading}
-      isGenerating={isGenerating}
-      getPreviousMeme={getPreviousMeme}
-      getAnotherMeme={getAnotherMeme}
-      getNextMeme={getNextMeme}
-      currentMemeIndex={currentMemeIndex}
-      displayedMemes={displayedMemes}
-    />
-  );
-}
-
-export function CatsPage() {
-  const { catImages, catLoading, loadCatImages } = useFunLogic();
-
-  // 頁面加載時自動滾動到頂部
-  React.useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  return <CatSection catImages={catImages} catLoading={catLoading} loadCatImages={loadCatImages} />;
-}
-
-export function DogsPage() {
-  const { dogImages, dogLoading, loadDogImages } = useFunLogic();
-
-  // 頁面加載時自動滾動到頂部
-  React.useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  return <DogSection dogImages={dogImages} dogLoading={dogLoading} loadDogImages={loadDogImages} />;
-}
-
-// 隨機樂趣主頁面，包含三個選項按鈕
-export function FunMainPage() {
-  const navigate = useNavigate();
-
-  // 導航到各個子頁面的函數
-  const navigateToMemes = () => navigate('/fun/memes');
-  const navigateToCats = () => navigate('/fun/cats');
-  const navigateToDogs = () => navigate('/fun/dogs');
-
-  return (
-    <div className="min-h-[calc(100vh-100px)] w-screen flex flex-col items-center justify-center bg-white">
-      <h1 className="text-5xl font-bold text-center text-gray-800 mb-8">隨機樂趣</h1>
-      <p className="text-xl text-gray-600 text-center mb-12">選擇一個類別，探索有趣的內容！</p>
-      
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-7xl px-6 mx-auto">
-        {/* 隨機迴因按鈕 */}
-        <div 
-          onClick={navigateToMemes} 
-          className="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-lg p-8 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer text-center transform hover:scale-105"
-        >
-          <div className="bg-white/20 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
-            <i className="fas fa-laugh-squint text-white text-4xl"></i>
-          </div>
-          <h2 className="text-3xl font-bold text-white mb-4">隨機迴因</h2>
-          <p className="text-white/90 text-lg">探索最有趣的網路迴因</p>
-        </div>
-
-        {/* 隨機貓圖按鈕 */}
-        <div 
-          onClick={navigateToCats} 
-          className="bg-gradient-to-r from-pink-500 to-rose-500 rounded-lg p-8 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer text-center transform hover:scale-105"
-        >
-          <div className="bg-white/20 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
-            <i className="fas fa-cat text-white text-4xl"></i>
-          </div>
-          <h2 className="text-3xl font-bold text-white mb-4">隨機貓圖</h2>
-          <p className="text-white/90 text-lg">可愛的貓咪照片集</p>
-        </div>
-
-        {/* 隨機狗圖按鈕 */}
-        <div 
-          onClick={navigateToDogs} 
-          className="bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg p-8 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer text-center transform hover:scale-105"
-        >
-          <div className="bg-white/20 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
-            <i className="fas fa-dog text-white text-4xl"></i>
-          </div>
-          <h2 className="text-3xl font-bold text-white mb-4">隨機狗圖</h2>
-          <p className="text-white/90 text-lg">可愛的狗狗照片集</p>
-        </div>
-      </div>
-    </div>
-  );
+async function load(category, signal) {
+  const urls = {
+    cats: 'https://api.thecatapi.com/v1/images/search?limit=10',
+    dogs: 'https://dog.ceo/api/breeds/image/random/10',
+    memes: ApiService.getApiUrl('/api/memes'),
+  };
+  const response = await fetch(urls[category], { signal });
+  if (!response.ok) throw new Error();
+  const data = await response.json();
+  const images = category === 'dogs' ? data.message : data.map(item => category === 'memes' ? item.src : item.url);
+  const safe = images.filter(url => typeof url === 'string' && url.startsWith('https://'));
+  if (!safe.length) throw new Error();
+  return shuffle(safe);
 }
 
 export default function FunComponent() {
+  const { category } = useParams();
+  const current = Object.hasOwn(options, category) ? options[category] : null;
+  const [photos, setPhotos] = useState([]);
+  const [retry, setRetry] = useState(0);
+  const [error, setError] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [failed, setFailed] = useState([]);
+  const loading = !photos.length && !error;
+  const memes = category === 'memes';
+
+  useEffect(() => {
+    if (!current) return;
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 6500);
+    let active = true;
+    load(category, controller.signal)
+      .then(data => { if (active) setPhotos(data); })
+      .catch(() => {
+        if (!active) return;
+        setError(true);
+        if (category === 'cats') setPhotos(shuffle(album).map(photo => photo.src(680)));
+      })
+      .finally(() => clearTimeout(deadline));
+    return () => { active = false; clearTimeout(deadline); controller.abort(); };
+  }, [category, current, retry]);
+
+  function refresh() {
+    setIndex(0);
+    setPhotos([]);
+    setFailed([]);
+    setError(false);
+    setRetry(retry + 1);
+  }
+
   return (
-    <div className="w-screen overflow-hidden">
-      <Routes>
-        <Route index element={<FunMainPage />} />
-        <Route path="memes" element={<MemesPage />} />
-        <Route path="cats" element={<CatsPage />} />
-        <Route path="dogs" element={<DogsPage />} />
-      </Routes>
-    </div>
+    <section className="cat-fun">
+      <h1>{current ? current[0] : '隨機樂趣'}</h1>
+      <nav className="cat-options" aria-label="隨機分類">
+        {Object.entries(options).map(([key, [title, hint]]) => (
+          <Link key={key} to={'/fun/' + key} aria-current={key === category ? 'page' : undefined}>
+            <strong>{title}</strong><span>{hint}</span>
+          </Link>
+        ))}
+      </nav>
+      {current && <>
+        <div className="cat-controls">
+          {memes && photos.length > 0 && <>
+            <button disabled={!index} onClick={() => setIndex(index - 1)}>上一張</button>
+            <span role="status">{index + 1} / {photos.length}</span>
+            <button disabled={index === photos.length - 1} onClick={() => setIndex(index + 1)}>下一張</button>
+          </>}
+          <button disabled={loading} onClick={refresh}>{error ? '再試一次' : '換一批'}</button>
+        </div>
+        {loading && <p role="status">正在找圖…</p>}
+        {error && <p role="status">圖片來源暫時無法連線。{category === 'cats' ? '先看 TaTa 的相簿吧！' : <Link to="/">回首頁抽貓籤</Link>}</p>}
+        <div className={memes ? 'cat-meme' : 'cat-grid'}>
+          {(memes ? photos.slice(index, index + 1) : photos).map((src, i) => failed.includes(src)
+            ? <p key={i}>這張圖片暫時無法顯示。</p>
+            : <img key={src + i} src={src} alt={current[0] + ' ' + (index + i + 1)}
+                onError={() => setFailed(prev => [...prev, src])} loading="lazy" referrerPolicy="no-referrer" />
+          )}
+        </div>
+      </>}
+    </section>
   );
 }
