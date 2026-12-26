@@ -46,22 +46,27 @@ app.use(express.json({ limit: '1mb' }));
 /**
  * Google Gemini AI 配置
  */
+const { conversation, instruction, directAnswer } = require('../conversation');
 const geminiApiKey = process.env.GEMINI_API_KEY;
 const model = geminiApiKey
   ? new GoogleGenerativeAI(geminiApiKey).getGenerativeModel({
+      systemInstruction: instruction,
       model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     })
   : null;
 
-/**
- * 使用 Google Gemini API 生成回應的函數
- * @param {string} userMessage - 使用者輸入的訊息
- * @returns {Promise<string>} - Gemini AI 的回應文字
- * @throws {Error} - 如果 API 調用失敗
- */
-async function generateGeminiResponse(userMessage) {
-  const result = await model.generateContent(userMessage);
-  return result.response.text();
+async function generateGeminiResponse(contents) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const result = await model.generateContent({ contents }, { timeout: 7500 });
+      const text = result.response.text().trim();
+      if (!text) throw new Error('Empty reply');
+      return text;
+    } catch (error) {
+      if (attempt || ![500, 502, 503, 504].includes(error.status)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 350));
+    }
+  }
 }
 
 // ===== API 端點 =====
@@ -75,12 +80,16 @@ app.post('/api/chatbot', async (req, res) => {
     return res.status(400).json({ reply: "請提供訊息內容" });
   }
 
+  const contents = conversation(userMessage, req.body.history);
+  if (!contents) return res.status(400).json({ reply: '訊息過長或紀錄格式錯誤。' });
+  const answer = directAnswer(userMessage);
+  if (answer) return res.json({ reply: answer });
   if (!model) {
     return res.status(503).json({ reply: 'AI 服務尚未設定，請稍後再試。' });
   }
 
   try {
-    const aiResponse = await generateGeminiResponse(userMessage);
+    const aiResponse = await generateGeminiResponse(contents);
     res.json({ reply: aiResponse });
   } catch (error) {
     console.error('AI 回應生成失敗', error.status || error.name);

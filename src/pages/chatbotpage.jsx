@@ -2,34 +2,37 @@ import { useEffect, useRef, useState } from 'react';
 import { ApiService } from '../services/api';
 import { album } from '../album';
 
-const welcome = { text: '嗨，我是小保的 AI 助手。想聊什麼？也可以輸入 /help 看指令。' };
+import profile from '../../backend-chatbot/persona.json';
+
+const welcome = { text: profile.intro + ' ' + profile.welcome };
 const commands = {
   '/cat': '看 TaTa',
   '/dog': '看狗狗',
-  '/joke': '聽笑話',
+  '/joke': '聽冷笑話',
   '/help': '指令說明',
 };
 
-async function reply(message, signal) {
+async function reply(message, signal, history) {
   const command = message.toLowerCase();
-  if (command === '/help') return { text: '/cat 看 TaTa、/dog 看狗狗、/joke 聽笑話。直接輸入文字即可和 AI 聊天。' };
+  if (command === '/help') return { text: '/cat 看 TaTa、/dog 看狗狗、/joke 聽冷笑話。直接輸入文字即可和 AI 聊天。' };
   if (command === '/cat') {
     const photo = album[Math.floor(Math.random() * album.length)];
     return { text: photo.alt, image: photo.src(680) };
   }
-  const action = { '/dog': 'dogs', '/joke': 'joke' }[command] || 'chatbot';
+  if (command === '/joke') return { text: profile.jokes[Math.floor(Math.random() * profile.jokes.length)] };
+  const action = command === '/dog' ? 'dogs' : 'chatbot';
   const response = await fetch(ApiService.getApiUrl('/api/' + action), {
     signal,
     ...(action === 'chatbot' ? {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, history }),
     } : {}),
   });
   if (!response.ok) throw new Error();
   const data = await response.json();
   if (action === 'dogs' && data.message?.[0]?.startsWith('https://')) return { text: '今天的狗狗', image: data.message[0] };
-  if (action === 'joke' && data.setup && data.punchline) return { text: data.setup + ' ' + data.punchline };
+
   if (typeof data.reply === 'string' && data.reply.trim()) return { text: data.reply };
   throw new Error();
 }
@@ -40,6 +43,7 @@ export default function ChatbotPage() {
   const [busy, setBusy] = useState(false);
   const log = useRef(null);
   const request = useRef(null);
+  const history = useRef([]);
 
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => { log.current.scrollTop = log.current.scrollHeight; }, [messages, busy]);
@@ -47,6 +51,7 @@ export default function ChatbotPage() {
   function clear() {
     request.current?.abort();
     request.current = null;
+    history.current = [];
     setMessages([welcome]);
     setDraft('');
     setBusy(false);
@@ -61,7 +66,10 @@ export default function ChatbotPage() {
     setBusy(true);
     setMessages(prev => [...prev, { text: message, user: true }]);
     try {
-      const result = await reply(message, controller.signal);
+      const result = await reply(message, controller.signal, history.current);
+      if (request.current === controller && (!Object.hasOwn(commands, message.toLowerCase()) || message.toLowerCase() === '/joke')) {
+        history.current = [...history.current, { question: message, answer: result.text.slice(0, 1500) }].slice(-profile.turns);
+      }
       if (request.current === controller) setMessages(prev => [...prev, result]);
     } catch {
       if (request.current === controller) setMessages(prev => [...prev, {
@@ -79,7 +87,7 @@ export default function ChatbotPage() {
   return (
     <section className="cat-chat">
       <h1>小保聊天</h1>
-      <p>文字會送到 AI 服務，請勿輸入個資。離開此頁後不保留對話。</p>
+      <p>提問時會一起送出最近 {profile.turns} 輪對話給 AI。清除或離開本頁就會重置，請勿輸入個資。</p>
       <div className="cat-messages" role="log" aria-label="聊天紀錄" tabIndex={0} ref={log}>
         {messages.map(({ user, text, image }, i) => (
           <p key={i} data-from={user ? 'user' : 'bot'}>
