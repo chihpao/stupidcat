@@ -70,6 +70,34 @@ export default function ChatbotPage() {
   const pinned = useRef(true);
   const [away, setAway] = useState(false);
   const [tools, setTools] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [senderFilter, setSenderFilter] = useState('all');
+  const [resultIndex, setResultIndex] = useState(0);
+  const searchInput = useRef(null);
+  const searchToggle = useRef(null);
+  const normalize = value => value.normalize('NFKC').toLocaleLowerCase();
+  const needle = normalize(query.trim());
+  const matches = needle ? messages.flatMap((m, i) =>
+    (senderFilter === 'all' || senderFilter === (m.user ? 'user' : 'bot')) &&
+    normalize(commands[m.text.toLowerCase()] || m.text).includes(needle) ? [i] : []) : [];
+  const activeMatch = matches.length ? matches[Math.min(resultIndex, matches.length - 1)] : -1;
+  useEffect(() => {
+    if (searchOpen) searchInput.current?.focus();
+  }, [searchOpen]);
+  useEffect(() => {
+    if (searchOpen && activeMatch >= 0) {
+      pinned.current = false;
+      log.current.querySelector('[data-message-index="' + activeMatch + '"]')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }, [activeMatch, searchOpen]);
+  function closeSearch() {
+    setSearchOpen(false);
+    setQuery('');
+    setSenderFilter('all');
+    setResultIndex(0);
+    searchToggle.current?.focus();
+  }
   function bottom() {
     pinned.current = true;
     setAway(false);
@@ -104,6 +132,10 @@ export default function ChatbotPage() {
     request.current = null;
     history.current = [];
     setTools(false);
+    setQuery('');
+    setSenderFilter('all');
+    setResultIndex(0);
+    setSearchOpen(false);
     bottom();
     setMessages([welcome]);
     setDraft('');
@@ -128,7 +160,8 @@ export default function ChatbotPage() {
       if (request.current === controller) setMessages(prev => [...prev, result]);
     } catch {
       if (request.current === controller) setMessages(prev => [...prev, {
-        text: '服務暫時無法回應。稍後再試，或輸入 /cat 看看 TaTa。',
+        text: '服務暫時無法回應。你可以重新編輯剛才的訊息，或輸入 /cat 看看 TaTa。',
+        failedQuestion: message,
       }]);
     } finally {
       clearTimeout(timeout);
@@ -139,31 +172,64 @@ export default function ChatbotPage() {
     }
   }
 
+  function stopReply() {
+    const controller = request.current;
+    if (!controller) return;
+    // Ignore any later response from the stopped request.
+    request.current = null;
+    controller.abort();
+    setBusy(false);
+    const question = messages.at(-1)?.user ? messages.at(-1).text : '';
+    setMessages(prev => [...prev, { text: '已停止等待回覆。可以重新編輯剛才的訊息。', failedQuestion: question }]);
+    input.current.focus();
+  }
+
   const fresh = messages.length === 1;
   return (
     <section className="chatroom" ref={panel}>
       <header><div className="chat-width">
         <Link to="/" aria-label="回到首頁"><Icon path="M20 12H4m7-7-7 7 7 7" /></Link>
         <Avatar /><h1>小保<span>AI</span></h1>
+        <button ref={searchToggle} aria-label="搜尋聊天紀錄" aria-expanded={searchOpen} onClick={() => searchOpen ? closeSearch() : setSearchOpen(true)}><Icon path="M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" /></button>
         <button aria-label="對話設定" onClick={() => dialog.current.showModal()}><Icon path="M5 12h.1M12 12h.1M19 12h.1" /></button>
       </div></header>
       <div className="thread">
+        {searchOpen && <section className="chat-search" aria-label="搜尋目前聊天">
+          <div className="chat-width chat-search-controls">
+            <input ref={searchInput} aria-label="聊天關鍵字" type="search" placeholder="搜尋此輪聊天…" value={query}
+              onChange={e => { setQuery(e.target.value); setResultIndex(0); }}
+              onKeyDown={e => {
+                if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229 && matches.length) { e.preventDefault(); setResultIndex((resultIndex + (e.shiftKey ? matches.length - 1 : 1)) % matches.length); }
+              }} />
+            <span className="chat-search-count" role="status">{needle ? matches.length ? (Math.min(resultIndex, matches.length - 1) + 1) + ' / ' + matches.length : '找不到訊息' : '輸入關鍵字'}</span>
+            <button type="button" aria-label="上一則結果" disabled={matches.length < 2} onClick={() => setResultIndex((resultIndex + matches.length - 1) % matches.length)}><Icon path="M5 15l7-7 7 7" /></button>
+            <button type="button" aria-label="下一則結果" disabled={matches.length < 2} onClick={() => setResultIndex((resultIndex + 1) % matches.length)}><Icon path="M5 9l7 7 7-7" /></button>
+          </div>
+          <div className="chat-width chat-search-filters" role="group" aria-label="搜尋發言者">
+            {[['all','全部'],['user','我的問題'],['bot','小保回覆']].map(([value,label]) => <button type="button" key={value} aria-pressed={senderFilter === value} onClick={() => {setSenderFilter(value); setResultIndex(0);}}>{label}</button>)}
+          </div>
+        </section>}
         <div className="stream" role="log" aria-label="聊天紀錄" tabIndex={0} ref={log}
           onScroll={({currentTarget: el}) => {
             pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
             setAway(!pinned.current);
           }}>
           <div className={'chat-width exchanges' + (fresh ? ' fresh' : '')}>
-            {messages.map(({ user, text, image }, i) => (
-              <div key={i} data-from={user ? 'user' : 'bot'}>
+            {messages.map(({ user, text, image, failedQuestion }, i) => (
+              <div key={i} data-message-index={i} data-search-match={activeMatch === i ? 'active' : undefined} data-from={user ? 'user' : 'bot'}>
                 {!user && <Avatar />}
                 <p><span className="sr-only">{user ? '你' : '小保'}：</span>
                   {fresh ? <><strong>{profile.intro}</strong>{profile.welcome}</> : Object.hasOwn(commands, text.toLowerCase()) ? commands[text.toLowerCase()] : text}
+                  {failedQuestion && i === messages.length - 1 && <button type="button" className="recover-message" disabled={busy || Boolean(draft.trim())} onClick={() => { setDraft(failedQuestion); input.current.focus(); }}>重新編輯訊息</button>}
                   {image && <img src={image} alt={text} referrerPolicy="no-referrer" onLoad={() => pinned.current && bottom()} />}
+                  {user && !Object.hasOwn(commands, text.toLowerCase()) && <button type="button" className="reuse-message" disabled={Boolean(draft.trim())} title={draft.trim() ? '先處理目前的草稿，再引用訊息' : '將此訊息帶入草稿，不會立即送出'} onClick={() => {
+                    setDraft(text); input.current.focus();
+                  }}><Icon path="M9 10H4V5m0 5a8 8 0 1 1 2 8" />再編輯</button>}
                 </p>
               </div>
             ))}
-            {busy && <div data-from="bot"><Avatar /><p role="status">回覆中…</p></div>}
+            {busy && <div data-from="bot"><Avatar /><p><span role="status">回覆中…</span><button type="button" className="recover-message stop-reply" onClick={stopReply}>停止等待</button></p></div>}
           </div>
         </div>
         {away && <button className="down" aria-label="跳到最新訊息" onClick={bottom}><Icon path="M12 4v16m-7-7 7 7 7-7"/></button>}
@@ -192,12 +258,13 @@ export default function ChatbotPage() {
             }} />
           <button aria-label="送出" disabled={busy || !draft.trim()} onPointerDown={e => e.preventDefault()}><Icon path="M12 20V4m-7 7 7-7 7 7"/></button>
         </form>
+        {draft.length > 0 && <div className="composer-meter" aria-label="草稿字數"><span>草稿 · 尚未送出</span><span>{draft.length} / 1500</span></div>}
         {fresh && <small>AI 會收到最近 {profile.turns} 輪對話，請勿輸入個資。</small>}
       </div>
       <dialog ref={dialog} aria-label="對話設定">
         <h2>對話設定</h2>
         <p>最近 {profile.turns} 輪對話會隨提問送給 AI。重新整理、離開或清除後，小保就不記得了。</p>
-        <p>/cat 看 TaTa&emsp;/dog 看狗狗<br/>/joke 聽冷笑話&emsp;/help 指令說明</p>
+        <p>/cat 看 TaTa&emsp;/dog 看狗狗<br/>/joke 聽冷笑話</p>
         <form method="dialog">
           <button>關閉</button>
           <button type="button" disabled={fresh && !draft} onClick={clear}>清除紀錄</button>

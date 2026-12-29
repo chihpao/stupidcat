@@ -67,3 +67,33 @@ body:has(.chatting) { overflow:hidden }
   .fresh p { font-size:14px }
   .exchanges { padding-block:8px }
 }
+
+.chatroom .recover-message { display:flex; margin-top:10px; padding:0 14px; border:1px solid #513486; background:#ece2ff; color:#3f246f; font-size:14px; font-weight:650; }
+.chatroom .recover-message:disabled { opacity:.65; cursor:not-allowed; }
+.chatroom .recover-message:focus-visible { outline:2px solid #513486; outline-offset:2px; }
+
+.chatroom .stop-reply { background:#fff1aa; border-color:#755d23; color:#392f19; }
+.chatroom .stop-reply:focus-visible { outline-color:#755d23; }
+
+.chatroom header button[aria-expanded=true] { background:#ece3ff; outline:1px solid #513486; }
+.chatroom .thread { display:flex; flex-direction:column; }
+.chatroom .stream { flex:1; min-height:0; height:auto; }
+.chat-search { background:#fffaf2; border-bottom:1px solid #241d3040; flex:none; }
+.chat-search-controls { display:grid; grid-template-columns:minmax(0,1fr) auto 44px 44px; gap:4px; align-items:center; padding-block:6px; }
+.chat-search input { width:100%; min-width:0; min-height:44px; padding:6px 10px; border:1px solid #513486; border-radius:13px; color:#241d30; background:white; font:inherit; }
+.chat-search-count { color:#513486; font-size:13px; font-weight:650; }
+.chat-search-controls button { border:1px solid #513486; color:#513486; border-radius:14px; }
+.chat-search-controls button:disabled { opacity:.45; }
+.exchanges [data-search-match=active] p { outline:3px solid #7943bc; outline-offset:4px; }
+@media(max-width:370px) { .chat-search-controls { grid-template-columns:minmax(0,1fr) 44px 44px; } .chat-search-count { grid-column:1; grid-row:2; padding-left:10px; } .chat-search-controls button { grid-row:1 / span 2; } }
+
+.chatroom .reuse-message { display:flex; gap:6px; margin-top:8px; min-height:44px; padding:0 12px; border:1px dashed #513486; background:#fffaf2; color:#3f246f; font-size:13px; font-weight:650; }
+.chatroom .reuse-message svg { width:16px; height:16px; }
+.chatroom .reuse-message:disabled { opacity:.65; cursor:not-allowed; }
+.chatroom .reuse-message:focus-visible { outline:2px solid #513486; outline-offset:2px; }
+.composer-meter { display:flex; justify-content:space-between; gap:8px; padding:6px 6px 0; font-size:12px; font-weight:650; color:#513486; }
+
+.chat-search-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding-bottom:8px; }
+.chat-search-filters button { min-width:0; padding:0 4px; border:1px solid #513486; border-radius:12px; color:#513486; background:#fffbf3; font:650 14px/1.25 system-ui,sans-serif; }
+.chat-search-filters button[aria-pressed=true] { background:#ded0ff; color:#241d30; box-shadow:1px 2px #241d30; }
+.chat-search-filters button:focus-visible { outline:2px solid #7943bc; outline-offset:2px; }
