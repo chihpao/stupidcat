@@ -124,7 +124,7 @@ export class ApiService {
       // 根據錯誤類型分類處理
       if (error.message.includes("NetworkError") || error.message.includes("Failed to fetch")) {
         // 網路連接問題
-        const networkError = new Error("網路連接問題，無法連接到 AI 服務。請檢查您的網路連接。");
+        const networkError = new Error("網路連接問題，無法連接到聊天服務。請檢查您的網路連接。");
         networkError.code = "NETWORK_ERROR";
         return networkError;
       } else if (error.message.includes("timeout") || error.message.includes("Timeout")) {
@@ -134,12 +134,12 @@ export class ApiService {
         return timeoutError;
       } else if (error.message.includes("API 密鑰") || error.message.includes("API key")) {
         // API 密鑰問題
-        const authError = new Error("AI 服務認證問題，可能是 API 密鑰無效或配置錯誤。請聯繫管理員。");
+        const authError = new Error("聊天服務認證問題，可能是 API 密鑰無效或配置錯誤。請聯繫管理員。");
         authError.code = "AUTH_ERROR";
         return authError;
       } else {
         // 一般錯誤處理
-        const generalError = new Error(error.message || "與 AI 服務通訊時發生未知錯誤。請稍後再試。");
+        const generalError = new Error(error.message || "與聊天服務通訊時發生未知錯誤。請稍後再試。");
         generalError.code = "GENERAL_ERROR";
         generalError.originalError = error; // 保存原始錯誤以便進一步調試
         return generalError;

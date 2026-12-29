@@ -13,13 +13,13 @@ export const ChatUtils = {
       // 根據錯誤代碼提供友好訊息
       switch (error.code) {
         case "NETWORK_ERROR":
-          return "網路連接問題，無法連接到 AI 服務。請檢查您的網路連接。";
+          return "網路連接問題，無法連接到聊天服務。請檢查您的網路連接。";
           
         case "TIMEOUT_ERROR":
           return "請求超時，伺服器回應時間過長。請稍後再試。";
           
         case "AUTH_ERROR":
-          return "AI 服務授權問題，請聯繫網站管理員。";
+          return "聊天服務授權問題，請聯繫網站管理員。";
           
         case "RATE_LIMIT_ERROR":
           return "請求頻率過高，請稍後再試。";
@@ -31,7 +31,7 @@ export const ChatUtils = {
           }
           
           // 默認錯誤訊息
-          return "與 AI 小幫手溝通時發生錯誤，請稍後再試。";
+          return "與小保溝通時發生錯誤，請稍後再試。";
       }
     },
   

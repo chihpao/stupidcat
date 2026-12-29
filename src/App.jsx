@@ -1,11 +1,10 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import NavBar from './components/NavBar';
 import SkinnyFooter from './components/SkinnyFooter';
 import HomePage from './pages/HomePage';
 
 const Chat = lazy(() => import('./pages/chatbotpage'));
-const Play = lazy(() => import('./pages/InteractiveComponent'));
 const Fun = lazy(() => import('./pages/FunComponent'));
 
 function Site() {
@@ -13,7 +12,7 @@ function Site() {
   const main = useRef(null);
   const lastPath = useRef(pathname);
   useEffect(() => {
-    const title = { aiagent: '小保聊天', interactive: '貓咪配對', fun: '隨機樂趣' }[pathname.split('/')[1]];
+    const title = { aiagent: '小保聊天', fun: '隨機樂趣' }[pathname.split('/')[1]];
     document.title = (title || 'TaTa 的遊樂場') + ' ｜ Stupid Cat';
     if (lastPath.current !== pathname) {
       lastPath.current = pathname;
@@ -33,7 +32,7 @@ function Site() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/aiagent" element={<Chat />} />
-            <Route path="/interactive" element={<Play />} />
+            <Route path="/interactive" element={<Navigate to="/" replace />} />
             <Route path="/fun/:category?" element={<Fun key={pathname} />} />
             <Route path="*" element={<section className="cat-fun"><h1>這裡沒有貓。</h1><Link to="/">回到首頁</Link></section>} />
           </Routes>
