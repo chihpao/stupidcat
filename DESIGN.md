@@ -46,14 +46,17 @@ Sampled from TaTa's natural calico/tabby home photography (soft cream sofa, dark
 
 - **Container**: `width: min(1240px, 90%)`, centered with generous vertical breathing room.
 - **Navigation**: Single minimal editorial masthead (`NavBarCat01.png` blended via `mix-blend-mode: multiply` + `Stupid Cat` wordmark + three plain text links: 隨機樂趣, 小保聊天, 部落格).
-- **Home Gallery**: Asymmetric 12-column editorial spread showcasing all 10 TaTa photographs (`album[0]` in the hero, `album[1..9]` in natural reading order matching lightbox stepping), followed by the 5-column chronological Growth Diary (`2021–2025`).
+- **Home Gallery**: 12-column editorial spread showcasing all 10 TaTa photographs (`album[0]` in the hero, `album[1..9]` in natural reading order matching lightbox stepping). Spread rhythm: pair (02/03) → pair bottom-aligned (04/05) → annotated plate 06 (photo + caption set large in the display serif beside it) → full-width centerfold 07 → staggered pair (08/09) → mirrored annotated plate 10. Followed by the 5-column chronological Growth Diary (`2021–2025`).
+- **Plate numbers**: every caption starts with its plate number (`01`–`10`, Instrument Serif italic, `--accent-ginger-deep`, tabular numerals). The numbers are the same sequence the lightbox counter shows, so they carry information, not decoration. This is the main place the ginger accent appears on Home.
+- **Mobile (≤760px)**: the gallery becomes a 6-column grid with narrow/wide alternation (squares inset, 08/09 side by side, 07 full-bleed to the viewport edge); annotated plates fall back to normal captions. The Growth Diary becomes a horizontally swipeable, scroll-snapped film strip so no year is orphaned.
+- **Fun index (`/fun`)**: a contents page — large display-serif rows (title left, hint right, hairline rules) beside a 4:5 TaTa print; collapses to a single column with the print below on mobile. Category pages keep the quiet tabs + grid.
 - **Footer**: Quiet hairline colophon with copyright on the left and three monochrome fine-line social icon links (Spotify, LinkedIn, Instagram) on the right.
 
 ## 5. Hand-Drawn Wit & Motion
 
 - `public/NavBarCat01.png` stays as the clean seated cat brand mark.
 - `src/styles/tata-doodle.svg` and the chatroom `Avatar` are refined monochrome fine-nib ink linework (`fill="none"`, zero saturated patches).
-- Motion answers user interaction only (`transform`, `opacity`, `border-color`, `color`, `background-color` listed explicitly — never `transition: all`). Full `@media (prefers-reduced-motion: reduce)` support.
+- Motion answers user interaction only (`transform`, `opacity`, `border-color`, `color`, `background-color` listed explicitly — never `transition: all`), with one exception: the single authored page-load moment on Home, where the hero print "develops" (clip-path unroll from the top + a warm washed-out sepia cast settling into the real photo, ~1.2–1.9s expo-out) while the hero copy settles in a short stagger. It only runs under `prefers-reduced-motion: no-preference`. Full `@media (prefers-reduced-motion: reduce)` support.
 
 ## 6. Refused Habits
 

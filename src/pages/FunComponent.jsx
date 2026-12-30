@@ -47,6 +47,7 @@ export default function FunComponent() {
   const [failed, setFailed] = useState([]);
   const loading = !photos.length && !error;
   const memes = category === 'memes';
+  const cover = album[2];
 
   useEffect(() => {
     if (!current) return;
@@ -73,7 +74,7 @@ export default function FunComponent() {
   }
 
   return (
-    <section className="cat-fun">
+    <section className={current ? 'cat-fun' : 'cat-fun is-contents'}>
       <h1>{current ? current[0] : '隨機樂趣'}</h1>
       {!current && <p className="page-intro">挑一個主題，隨手翻幾張今天的圖。</p>}
       <nav className={current ? 'cat-options is-tabs' : 'cat-options is-index'} aria-label="隨機分類">
@@ -84,6 +85,19 @@ export default function FunComponent() {
           </Link>
         ))}
       </nav>
+      {!current && (
+        <figure className="contents-photo">
+          <img
+            src={cover.src(680)}
+            srcSet={cover.src(680) + ' 680w, ' + cover.src(1440) + ' 1440w'}
+            sizes="(max-width: 760px) 90vw, 36vw"
+            width={cover.w}
+            height={cover.h}
+            alt={cover.alt}
+          />
+          <figcaption>{cover.caption}</figcaption>
+        </figure>
+      )}
       {current && (
         <>
           <div className="cat-controls">

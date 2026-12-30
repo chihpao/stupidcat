@@ -40,15 +40,15 @@ async function reply(message, signal, history) {
   throw new Error();
 }
 
-function Icon({ path }) {
+function Icon({ path, weight = 1.65 }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={path} />
     </svg>
   );
 }
 
-Icon.propTypes = { path: PropTypes.string.isRequired };
+Icon.propTypes = { path: PropTypes.string.isRequired, weight: PropTypes.number };
 
 function Avatar() {
   return (
@@ -218,7 +218,7 @@ export default function ChatbotPage() {
             <Icon path="M20 20l-4.5-4.5M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
           </button>
           <button type="button" aria-label="對話設定" onClick={() => dialog.current.showModal()}>
-            <Icon path="M6 12h.01M12 12h.01M18 12h.01" />
+            <Icon path="M6 12h.01M12 12h.01M18 12h.01" weight={2.75} />
           </button>
         </div>
       </header>

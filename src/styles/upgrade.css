@@ -272,11 +272,88 @@ body {
   transform: scale(1.022);
 }
 
+/*
+  The one authored moment: on first paint the hero print "develops" — it unrolls
+  from the top while its warm, washed-out cast settles into the real photograph.
+  `backwards` fill releases the transform afterwards so the hover zoom still works.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .zine-plate-hero .zine-frame {
+    animation: print-unroll 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+  }
+
+  .zine-plate-hero .zine-frame img {
+    animation: print-develop 1.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+  }
+
+  .zine-hero-copy > *,
+  .zine-plate-hero figcaption {
+    animation: hero-settle 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .zine-hero-copy > :nth-child(2) {
+    animation-delay: 0.12s;
+  }
+
+  .zine-hero-copy > :nth-child(3) {
+    animation-delay: 0.24s;
+  }
+
+  .zine-plate-hero figcaption {
+    animation-delay: 0.45s;
+  }
+}
+
+@keyframes print-unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes print-develop {
+  from {
+    filter: sepia(0.55) saturate(0.6) brightness(1.18) contrast(0.82);
+    transform: scale(1.06);
+  }
+  to {
+    filter: none;
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .zine-plate figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
   margin-top: 0.7rem;
   color: var(--ink-muted);
   font-size: 0.875rem;
   line-height: 1.5;
+}
+
+/* Plate numbers match the lightbox counter (01–10) */
+.plate-no {
+  flex: none;
+  color: var(--accent-ginger-deep);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Asymmetric 12-column editorial spread (indices 1..9) */
@@ -289,44 +366,96 @@ body {
   padding-top: clamp(1rem, 2vw, 2rem);
 }
 
+/*
+  Spread rhythm: pair → pair → plate + set caption → centerfold → pair → mirrored set caption.
+*/
 .zine-plate-1 {
   grid-column: 1 / span 5;
-  margin-top: clamp(0rem, 4.5vw, 4.5rem);
 }
 
 .zine-plate-2 {
   grid-column: 7 / -1;
+  margin-top: clamp(0rem, 7vw, 7rem);
 }
 
 .zine-plate-3 {
-  grid-column: 2 / span 7;
-}
-
-.zine-plate-4 {
-  grid-column: 10 / -1;
-  margin-top: clamp(0rem, 6vw, 6rem);
-}
-
-.zine-plate-5 {
-  grid-column: 1 / span 6;
-}
-
-.zine-plate-6 {
-  grid-column: 2 / span 10;
-  margin-block: clamp(0.5rem, 2.5vw, 2rem);
-}
-
-.zine-plate-7 {
   grid-column: 1 / span 7;
 }
 
-.zine-plate-8 {
+.zine-plate-4 {
   grid-column: 9 / -1;
-  margin-top: clamp(0rem, 5vw, 5rem);
+  align-self: end;
+}
+
+.zine-plate-5 {
+  grid-column: 1 / -1;
+}
+
+.zine-plate-6 {
+  grid-column: 1 / -1;
+}
+
+.zine-plate-7 {
+  grid-column: 1 / span 6;
+}
+
+.zine-plate-8 {
+  grid-column: 8 / -1;
+  margin-top: clamp(0rem, 8vw, 8rem);
 }
 
 .zine-plate-9 {
-  grid-column: 2 / span 9;
+  grid-column: 1 / -1;
+}
+
+/* Annotated plates: the caption is set large beside the photo, like a zine pull line */
+@media (min-width: 761px) {
+  .zine-plate.is-annotated {
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: end;
+  }
+
+  .is-annotated .zine-frame {
+    grid-row: 1;
+  }
+
+  .is-annotated figcaption {
+    grid-row: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    margin: 0;
+    padding-bottom: 0.35rem;
+    color: var(--ink-primary);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .is-annotated .plate-no {
+    font-size: 1.35rem;
+  }
+
+  .zine-plate-5 .zine-frame {
+    grid-column: 2 / span 7;
+  }
+
+  .zine-plate-5 figcaption {
+    grid-column: 10 / -1;
+  }
+
+  .zine-plate-9 .zine-frame {
+    grid-column: 5 / -1;
+  }
+
+  .zine-plate-9 figcaption {
+    grid-column: 1 / span 3;
+    align-items: flex-end;
+    text-align: right;
+  }
 }
 
 /* Growth Diary */
@@ -731,38 +860,86 @@ body {
   font-size: 0.96rem;
 }
 
-/* Fun page index & galleries */
-.cat-options.is-index {
+/* Fun page index: a contents page — large set titles beside a TaTa print */
+.cat-fun.is-contents {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 2.2vw, 1.85rem);
-  margin-top: 2.5rem;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: clamp(2rem, 6vw, 6rem);
+  max-width: 1240px;
+}
+
+.is-contents > :not(.contents-photo) {
+  grid-column: 1;
+  align-self: start;
+}
+
+.contents-photo {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: start;
+  margin: 0.6rem 0 0;
+}
+
+.contents-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 55% center;
+  border-radius: 2px;
+  background: var(--bg-tint);
+}
+
+.contents-photo figcaption {
+  margin-top: 0.7rem;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.cat-options.is-index {
+  display: flex;
+  flex-direction: column;
+  margin-top: clamp(2.25rem, 4vw, 3.25rem);
+  border-bottom: 1px solid var(--hairline-strong);
 }
 
 .cat-options.is-index a {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1.35rem 0 1.65rem;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  padding: clamp(1.25rem, 2.4vw, 1.85rem) 0;
   border-top: 1px solid var(--hairline-strong);
   color: var(--ink-primary);
-  transition: border-color 0.18s ease;
-}
-
-.cat-options.is-index a:hover {
-  border-top-color: var(--accent-ginger);
 }
 
 .cat-options.is-index strong {
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
   font-weight: 400;
-  line-height: 1.25;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  transition: color 0.18s ease;
 }
 
 .cat-options.is-index span {
   color: var(--ink-secondary);
   font-size: 0.94rem;
+}
+
+.cat-options.is-index a:hover strong {
+  color: var(--accent-ginger-deep);
+}
+
+.cat-fun > a {
+  display: inline-flex;
+  margin-top: 1.25rem;
+  color: var(--accent-ginger-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
 }
 
 .status-note {
@@ -874,31 +1051,79 @@ body {
   }
 
   .zine-gallery {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 0.85rem;
     row-gap: 2.5rem;
   }
 
-  .zine-plate-1,
-  .zine-plate-2,
-  .zine-plate-3,
-  .zine-plate-4,
-  .zine-plate-5,
-  .zine-plate-6,
-  .zine-plate-7,
-  .zine-plate-8,
-  .zine-plate-9 {
+  .zine-gallery .zine-plate {
     grid-column: 1 / -1;
-    margin-top: 0;
-    margin-block: 0;
+    margin: 0;
+  }
+
+  /* Narrow/wide alternation so the phone scroll keeps a rhythm */
+  .zine-gallery .zine-plate-1 {
+    grid-column: 1 / span 5;
+  }
+
+  .zine-gallery .zine-plate-2 {
+    grid-column: 2 / -1;
+  }
+
+  .zine-gallery .zine-plate-4 {
+    grid-column: 3 / -1;
+  }
+
+  .zine-gallery .zine-plate-5 {
+    grid-column: 1 / span 5;
+  }
+
+  .zine-gallery .zine-plate-6 {
+    margin-inline: -5vw;
+  }
+
+  .zine-plate-6 .zine-frame {
+    border-radius: 0;
+  }
+
+  .zine-plate-6 figcaption {
+    padding-inline: 5vw;
+  }
+
+  .zine-gallery .zine-plate-7 {
+    grid-column: 1 / span 3;
+  }
+
+  .zine-gallery .zine-plate-8 {
+    grid-column: 4 / -1;
+    margin-top: 2.5rem;
   }
 
   .zine-diary {
     margin-top: 4rem;
   }
 
+  /* Diary becomes a swipeable film strip: no orphaned last year */
   .zine-diary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.35rem 1rem;
+    display: flex;
+    gap: 0.9rem;
+    margin-inline: -5vw;
+    padding-inline: 5vw;
+    padding-bottom: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 5vw;
+    scrollbar-width: none;
+  }
+
+  .zine-diary-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .diary-item {
+    flex: 0 0 min(42vw, 180px);
+    scroll-snap-align: start;
   }
 
   .cat-board {
@@ -909,8 +1134,23 @@ body {
     aspect-ratio: 4 / 4.2;
   }
 
-  .cat-options.is-index {
-    grid-template-columns: 1fr;
+  .cat-fun.is-contents {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .contents-photo {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 2.25rem;
+  }
+
+  .contents-photo img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .cat-options.is-index a {
+    flex-direction: column;
     gap: 0.25rem;
   }
 

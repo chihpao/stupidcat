@@ -126,15 +126,16 @@ export default function HomePage() {
               alt={heroPhoto.alt}
             />
           </button>
-          <figcaption>{heroPhoto.caption}</figcaption>
+          <figcaption><span className="plate-no">{number(1)}</span>{heroPhoto.caption}</figcaption>
         </figure>
       </section>
 
       <section className="zine-gallery" aria-label="TaTa 生活攝影畫報">
         {spreadPhotos.map((item, offset) => {
           const index = offset + 1;
+          const annotated = index === 5 || index === 9;
           return (
-            <figure key={item.alt} className={'zine-plate zine-plate-' + index}>
+            <figure key={item.alt} className={'zine-plate zine-plate-' + index + (annotated ? ' is-annotated' : '')}>
               <button
                 type="button"
                 className="zine-frame"
@@ -151,7 +152,7 @@ export default function HomePage() {
                   loading="lazy"
                 />
               </button>
-              <figcaption>{item.caption}</figcaption>
+              <figcaption><span className="plate-no">{number(index + 1)}</span>{item.caption}</figcaption>
             </figure>
           );
         })}
